@@ -50,17 +50,20 @@ def clock_of(g, m):
     if re.match(r"^Q\d$", t) and d: return t + " " + d.replace("'", "′")
     return t or "Σε εξέλιξη"
 
-# --- Εφεδρική πηγή: API-Sports (δωρεάν πλάνο, 100 αιτήματα/ημέρα ανά άθλημα). Μόνο ποδόσφαιρο και μπάσκετ, μόνο όταν το 365scores δεν δίνει αγώνα.
+# --- Εφεδρική πηγή: API-Sports (δωρεάν πλάνο, 100 αιτήματα/ημέρα ανά άθλημα). Ποδόσφαιρο, μπάσκετ, βόλεϊ, χάντμπολ, μόνο όταν το 365scores δεν δίνει αγώνα.
 import os
-APIS_HOST = {"football": "v3.football.api-sports.io", "basketball": "v1.basketball.api-sports.io"}
+APIS_HOST = {"football": "v3.football.api-sports.io", "basketball": "v1.basketball.api-sports.io", "volleyball": "v1.volleyball.api-sports.io", "handball": "v1.handball.api-sports.io"}
 APIS_LAST = "/tmp/apisp_last"
 def apis_fallback(m):
     key = os.environ.get("APISPORTS_KEY", "")
-    sp = m.get("sport")
+    sp = m.get("sport"); c = (m.get("comp") or "").lower()
+    if sp not in ("football", "basketball"):
+        sp = "volleyball" if "βόλεϊ" in c else "handball" if "χάντμπολ" in c else sp
     if not key or sp not in APIS_HOST: return None
     try:
-        if os.path.exists(APIS_LAST) and time.time() - os.path.getmtime(APIS_LAST) < 90: return None  # όχι πιο συχνά από 1 κλήση/90″
-        open(APIS_LAST, "w").write(str(time.time()))
+        lastf = APIS_LAST + "_" + sp  # όριο ανά άθλημα (ξεχωριστό 100/ημέρα το καθένα)
+        if os.path.exists(lastf) and time.time() - os.path.getmtime(lastf) < 90: return None  # όχι πιο συχνά από 1 κλήση/90″
+        open(lastf, "w").write(str(time.time()))
         path = "fixtures" if sp == "football" else "games"
         req = urllib.request.Request("https://%s/%s?date=%s&timezone=Europe/Athens" % (APIS_HOST[sp], path, today), headers={"x-apisports-key": key, "User-Agent": "thrylos"})
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -77,6 +80,14 @@ def apis_fallback(m):
             if sp == "football":
                 st = x["fixture"]["status"]; short = st["short"]; el = st.get("elapsed"); gh, ga = x["goals"]["home"], x["goals"]["away"]; per = ""
                 when = datetime.datetime.fromisoformat(x["fixture"]["date"])
+            elif sp in ("volleyball", "handball"):
+                st = x["status"]; short = st["short"]; el = None; gh, ga = x["scores"]["home"], x["scores"]["away"]
+                when = datetime.datetime.fromtimestamp(x["timestamp"], ATH); pl = []
+                for q in ("first", "second", "third", "fourth", "fifth"):
+                    pq = (x.get("periods") or {}).get(q) or {}
+                    a, b = pq.get("home"), pq.get("away")
+                    if a is not None and b is not None: pl.append("%d-%d" % ((a, b) if ho else (b, a)))
+                per = ", ".join(pl)
             else:
                 st = x["status"]; short = st["short"]; el = None; gh, ga = x["scores"]["home"].get("total"), x["scores"]["away"].get("total")
                 when = datetime.datetime.fromtimestamp(x["timestamp"], ATH)
@@ -86,7 +97,7 @@ def apis_fallback(m):
                     if a is not None and b is not None: pl.append("%d-%d" % ((a, b) if ho else (b, a)))
                 per = ", ".join(pl)
             if k and abs((when - k).total_seconds()) > 2400: continue
-            if short in ("NS", "TBD", "PST", "CANC", "SUSP", "ABD", "AWD", "WO"): return None
+            if short in ("NS", "TBD", "PST", "POST", "CANC", "SUSP", "ABD", "AWD", "AW", "WO", "INTR"): return None
             if gh is None or ga is None: return None
             o, p = (gh, ga) if ho else (ga, gh)
             if short in ("FT", "AET", "PEN", "AOT"): status, clock = "ft", "Τελικό"
@@ -94,6 +105,8 @@ def apis_fallback(m):
             else:
                 status = "live"
                 if sp == "football": clock = ("%s′" % el) if el else "Σε εξέλιξη"
+                elif sp == "volleyball": clock = (short[1:] + "ο σετ") if re.match(r"^S\d$", short) else "Σε εξέλιξη"
+                elif sp == "handball": clock = {"H1": "1ο ημίχρονο", "H2": "2ο ημίχρονο"}.get(short, "Σε εξέλιξη")
                 else: clock = (short + (" " + str(st.get("timer")) if st.get("timer") else "")) or "Σε εξέλιξη"
             return {"d": m["d"], "opp": m["opp"], "sport": m["sport"], "comp": m.get("comp", ""), "kickoff": m.get("t", ""), "home": m.get("home") is not False, "tv": m.get("tv", ""),
                     "olyScore": int(o), "oppScore": int(p), "status": status, "clock": clock, "periods": per, "src": "api-sports"}
