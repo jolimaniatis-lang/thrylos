@@ -28,7 +28,7 @@ jobs:
           past=[m for m in s if m.get("sport")=="football" and m.get("gender")!="w" and m.get("d","9")<today and (m.get("res") or m.get("score"))]
           m=sorted(past,key=lambda x:x["d"])[-1]; print("αγώνας",m["d"],m.get("opp"),m.get("comp"),m.get("score"))
           d,rem=get("fixtures?date=%s&timezone=Europe/Athens"%m["d"]); print("remaining",rem,"results",d.get("results"),"errors",d.get("errors"))
-          fx=next((x for x in d["response"] if any(re.search(r"olympia[ck]os",t["name"],re.I) for t in x["teams"].values()) and "W" not in [t["name"][-1] for t in x["teams"].values() if re.search(r"olympia[ck]os",t["name"],re.I)]),None)
+          fx=next((x for x in d["response"] if any(re.fullmatch(r"olympia[ck]os( piraeus)?",t["name"].strip(),re.I) for t in x["teams"].values()) and x["league"]["name"]!="Super League 2"),None)
           if not fx: print("δεν βρέθηκε"); raise SystemExit
           fid=fx["fixture"]["id"]; print("fixture",fid,fx["teams"]["home"]["name"],fx["goals"],fx["teams"]["away"]["name"],fx["league"]["name"])
           for ep in ("events","statistics","lineups","players"):
