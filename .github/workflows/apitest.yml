@@ -1,0 +1,35 @@
+name: apitest
+# Χειροκίνητη δοκιμή κάλυψης API-Sports: 4 αιτήματα συνολικά, τυπώνει μόνο ονόματα διοργανώσεων.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        env:
+          K: ${{ secrets.APISPORTS_KEY }}
+        run: |
+          [ -n "$K" ] || { echo "Λείπει το secret APISPORTS_KEY"; exit 1; }
+          for sp in football basketball volleyball handball; do
+            case $sp in football) h=v3.football.api-sports.io;; *) h=v1.$sp.api-sports.io;; esac
+            echo "=== $sp"
+            code=$(curl -s -m 20 -D /tmp/h -o /tmp/b.json -w '%{http_code}' -H "x-apisports-key: $K" "https://$h/leagues?country=Greece")
+            grep -i 'x-ratelimit-requests-remaining' /tmp/h | tr -d '\r' || true
+            [ "$code" = 200 ] || { echo "HTTP $code — σταματάω"; head -c 300 /tmp/b.json; exit 1; }
+            python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/b.json'))
+          if d.get('errors'): print('ERRORS',d['errors']); raise SystemExit(1)
+          for x in d.get('response',[]):
+              l=x.get('league',x); n=l.get('name'); t=l.get('type'); s=x.get('seasons') or []
+              last=max((str(z.get('year') or z.get('season')) for z in s),default='-')
+              live=any((z.get('coverage') or {}).get('fixtures',{}).get('events') for z in s[-1:]) if s and isinstance(s[-1].get('coverage'),dict) else '?'
+              print(f"- {n} | {t} | τελευταία σεζόν {last} | live-events {live}")
+          print('σύνολο',len(d.get('response',[])))
+          PY
+            sleep 4
+          done
