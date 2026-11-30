@@ -1,5 +1,5 @@
 name: apitest
-# Χειροκίνητη δοκιμή κάλυψης API-Sports: 4 αιτήματα συνολικά, τυπώνει μόνο ονόματα διοργανώσεων.
+# Χειροκίνητη δοκιμή API-Sports: 1 αίτημα ανά άθλημα (αγώνες της χθεσινής ημέρας), τυπώνει μόνο σύνοψη/σφάλματα.
 on:
   workflow_dispatch:
 permissions:
@@ -14,22 +14,19 @@ jobs:
           K: ${{ secrets.APISPORTS_KEY }}
         run: |
           [ -n "$K" ] || { echo "Λείπει το secret APISPORTS_KEY"; exit 1; }
+          D=$(date -u -d 'yesterday' +%F)
           for sp in football basketball volleyball handball; do
-            case $sp in football) h=v3.football.api-sports.io;; *) h=v1.$sp.api-sports.io;; esac
-            echo "=== $sp"
-            code=$(curl -s -m 20 -D /tmp/h -o /tmp/b.json -w '%{http_code}' -H "x-apisports-key: $K" "https://$h/leagues?country=Greece")
+            case $sp in football) h=v3.football.api-sports.io; p=fixtures;; *) h=v1.$sp.api-sports.io; p=games;; esac
+            echo "=== $sp $p date=$D"
+            code=$(curl -s -m 20 -D /tmp/h -o /tmp/b.json -w '%{http_code}' -H "x-apisports-key: $K" "https://$h/$p?date=$D&timezone=Europe/Athens")
             grep -i 'x-ratelimit-requests-remaining' /tmp/h | tr -d '\r' || true
-            [ "$code" = 200 ] || { echo "HTTP $code — σταματάω"; head -c 300 /tmp/b.json; exit 1; }
+            echo "HTTP $code"
             python3 - <<'PY'
           import json
           d=json.load(open('/tmp/b.json'))
-          if d.get('errors'): print('ERRORS',d['errors']); raise SystemExit(1)
-          for x in d.get('response',[]):
-              l=x.get('league',x); n=l.get('name'); t=l.get('type'); s=x.get('seasons') or []
-              last=max((str(z.get('year') or z.get('season')) for z in s),default='-')
-              live=any((z.get('coverage') or {}).get('fixtures',{}).get('events') for z in s[-1:]) if s and isinstance(s[-1].get('coverage'),dict) else '?'
-              print(f"- {n} | {t} | τελευταία σεζόν {last} | live-events {live}")
-          print('σύνολο',len(d.get('response',[])))
+          print('errors',d.get('errors')); print('results',d.get('results'))
+          r=d.get('response',[])
+          if r: print('sample keys',list(r[0].keys())); print(json.dumps(r[0],ensure_ascii=False)[:350])
           PY
             sleep 4
           done
