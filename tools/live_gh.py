@@ -49,6 +49,57 @@ def clock_of(g, m):
     if s: return s.group(1) + "ο σετ"
     if re.match(r"^Q\d$", t) and d: return t + " " + d.replace("'", "′")
     return t or "Σε εξέλιξη"
+
+# --- Εφεδρική πηγή: API-Sports (δωρεάν πλάνο, 100 αιτήματα/ημέρα ανά άθλημα). Μόνο ποδόσφαιρο και μπάσκετ, μόνο όταν το 365scores δεν δίνει αγώνα.
+import os
+APIS_HOST = {"football": "v3.football.api-sports.io", "basketball": "v1.basketball.api-sports.io"}
+APIS_LAST = "/tmp/apisp_last"
+def apis_fallback(m):
+    key = os.environ.get("APISPORTS_KEY", "")
+    sp = m.get("sport")
+    if not key or sp not in APIS_HOST: return None
+    try:
+        if os.path.exists(APIS_LAST) and time.time() - os.path.getmtime(APIS_LAST) < 90: return None  # όχι πιο συχνά από 1 κλήση/90″
+        open(APIS_LAST, "w").write(str(time.time()))
+        path = "fixtures" if sp == "football" else "games"
+        req = urllib.request.Request("https://%s/%s?date=%s&timezone=Europe/Athens" % (APIS_HOST[sp], path, today), headers={"x-apisports-key": key, "User-Agent": "thrylos"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            rem = r.headers.get("x-ratelimit-requests-remaining", "")
+            d = json.load(r)
+        if rem.isdigit() and int(rem) < 5: return None
+        if d.get("errors"): diag.append({"apisports": str(d["errors"])[:80]}); return None
+        k = kick(m)
+        for x in d.get("response", []):
+            tm = x["teams"]; hn, an = tm["home"]["name"], tm["away"]["name"]
+            ho = bool(re.search(r"olympia[ck]os", hn, re.I)); ao = bool(re.search(r"olympia[ck]os", an, re.I))
+            if not (ho or ao): continue
+            if (m.get("gender") == "w") != bool(re.search(r"\bW$|women", hn if ho else an, re.I)): continue
+            if sp == "football":
+                st = x["fixture"]["status"]; short = st["short"]; el = st.get("elapsed"); gh, ga = x["goals"]["home"], x["goals"]["away"]; per = ""
+                when = datetime.datetime.fromisoformat(x["fixture"]["date"])
+            else:
+                st = x["status"]; short = st["short"]; el = None; gh, ga = x["scores"]["home"].get("total"), x["scores"]["away"].get("total")
+                when = datetime.datetime.fromtimestamp(x["timestamp"], ATH)
+                pl = []
+                for q in ("quarter_1", "quarter_2", "quarter_3", "quarter_4", "over_time"):
+                    a, b = x["scores"]["home"].get(q), x["scores"]["away"].get(q)
+                    if a is not None and b is not None: pl.append("%d-%d" % ((a, b) if ho else (b, a)))
+                per = ", ".join(pl)
+            if k and abs((when - k).total_seconds()) > 2400: continue
+            if short in ("NS", "TBD", "PST", "CANC", "SUSP", "ABD", "AWD", "WO"): return None
+            if gh is None or ga is None: return None
+            o, p = (gh, ga) if ho else (ga, gh)
+            if short in ("FT", "AET", "PEN", "AOT"): status, clock = "ft", "Τελικό"
+            elif short in ("HT", "BT"): status, clock = "ht", "Ημίχρονο"
+            else:
+                status = "live"
+                if sp == "football": clock = ("%s′" % el) if el else "Σε εξέλιξη"
+                else: clock = (short + (" " + str(st.get("timer")) if st.get("timer") else "")) or "Σε εξέλιξη"
+            return {"d": m["d"], "opp": m["opp"], "sport": m["sport"], "comp": m.get("comp", ""), "kickoff": m.get("t", ""), "home": m.get("home") is not False, "tv": m.get("tv", ""),
+                    "olyScore": int(o), "oppScore": int(p), "status": status, "clock": clock, "periods": per, "src": "api-sports"}
+    except Exception as e:
+        diag.append({"apisports": str(e)[:60]})
+    return None
 out = []
 for m in todo:
     ws = want_sports(m); k = kick(m); best = None
@@ -60,9 +111,15 @@ for m in todo:
         st = datetime.datetime.fromisoformat(g["startTime"])
         gap = abs((st - k).total_seconds()) if k else 0
         if gap <= 2400 and (best is None or gap < best[0]): best = (gap, g)
-    if not best: diag.append({"match": m["opp"], "found": False}); continue
+    if not best:
+        diag.append({"match": m["opp"], "found": False}); fb = apis_fallback(m)
+        if fb: out.append(fb)
+        continue
     g = best[1]
-    if g["statusGroup"] not in (3, 4): diag.append({"match": m["opp"], "status": g.get("statusText")}); continue
+    if g["statusGroup"] not in (3, 4):
+        diag.append({"match": m["opp"], "status": g.get("statusText")}); fb = apis_fallback(m)
+        if fb: out.append(fb)
+        continue
     oh = is_oly(g["homeCompetitor"]); oc, pc = (g["homeCompetitor"], g["awayCompetitor"]) if oh else (g["awayCompetitor"], g["homeCompetitor"])
     o, p = int(max(oc.get("score", 0), 0)), int(max(pc.get("score", 0), 0))
     per = ""

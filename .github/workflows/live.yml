@@ -26,6 +26,7 @@ jobs:
           FINALS_DAYS: ${{ github.event_name == 'schedule' && '1' || '3' }}
           FINALS_ALL: ${{ github.event_name == 'push' && '1' || '0' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APISPORTS_KEY: ${{ secrets.APISPORTS_KEY }}
         run: |
           mkdir -p /tmp/out && cd /tmp/out && git init -q && git config user.name "Thrylos Live" && git config user.email "live@users.noreply.github.com"
           git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
