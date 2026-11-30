@@ -32,6 +32,7 @@ jobs:
           git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           (cd /tmp/out && git fetch -q --depth=1 origin live-data && git show FETCH_HEAD:auto.json > /tmp/out/auto.json) 2>/dev/null || true
           (cd /tmp/out && git show FETCH_HEAD:finals.json > /tmp/out/finals.json) 2>/dev/null || rm -f /tmp/out/finals.json
+          (cd /tmp/out && git show FETCH_HEAD:matchstats.json > /tmp/out/matchstats.json) 2>/dev/null || rm -f /tmp/out/matchstats.json
           [ -s /tmp/out/auto.json ] || rm -f /tmp/out/auto.json
           cd "$GITHUB_WORKSPACE"
           publish() { (cd /tmp/out && git add -A && { git commit -q --amend -m "live" 2>/dev/null || git commit -q -m "live"; } && git push -q -f origin HEAD:refs/heads/live-data); }
@@ -48,6 +49,7 @@ jobs:
             fi
             python3 tools/notify.py /tmp/prev.json /tmp/out/auto.json "$NTFY_TOPIC" || true
             python3 tools/finals.py /tmp/out/finals.json /tmp/out/auto.json || true
+            python3 tools/football_stats.py /tmp/out/matchstats.json || true
             publish
             sleep 20
           done

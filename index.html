@@ -1461,6 +1461,25 @@ function elStatsBox(it){
     bd.append(el("p","el-m","Πηγή: Euroleague · ανεπίσημα δεδομένα, ενδέχεται να έχουν καθυστέρηση."))
   }catch(e){bd.replaceChildren(el("p","el-m","Τα στατιστικά δεν είναι διαθέσιμα αυτή τη στιγμή."))}})();
   return box}
+/* Στατιστικά ποδοσφαίρου (γεγονότα, στατιστικά ομάδων, συνθέσεις, βαθμολογίες παικτών) από το matchstats.json του live-data (API-Sports) */
+function fbStatsBox(it){
+  const box=el("div","box el-box");box.append(el("h4",null,"Στατιστικά αγώνα"));const bd=el("div","el-b");bd.append(el("p","el-m","Φόρτωση…"));box.append(bd);
+  (async()=>{try{
+    const j=await ghJson("live-data/matchstats.json");const e=(j.matches||{})[it.d+"|"+it.opp];
+    if(!e||!(e.events||e.stats)||(e.status==="NS")){bd.replaceChildren(el("p","el-m","Τα στατιστικά εμφανίζονται όταν ξεκινήσει ο αγώνας."));return}
+    bd.replaceChildren();
+    const ev=(e.events||[]).filter(x=>x.t==="Goal"||x.t==="Card").sort((a,b)=>a.min-b.min);
+    if(ev.length){const w=el("div","el-p");w.append(el("h5",null,"Γεγονότα"));ev.forEach(x=>{const l=el("div","el-pl");const ic=x.t==="Goal"?(x.d==="Own Goal"?"⚽ αυτογκόλ":x.d==="Penalty"?"⚽ πέναλτι":"⚽"):(x.d==="Red Card"||x.d==="Second Yellow card"?"🟥":"🟨");
+      l.append(el("span",null,x.min+"′ "+ic+" "+x.p+(x.a&&x.t==="Goal"?" (ασ. "+x.a+")":"")),el("b",null,x.s==="oly"?"Ολυμπιακός":it.opp));w.append(l)});bd.append(w)}
+    if((e.stats||[]).length){const tb=el("div","el-t");const hd=el("div","el-r el-h");hd.append(el("b",null,"Ολυμπιακός"),el("span"),el("b",null,it.opp.length>18?it.opp.slice(0,16)+"…":it.opp));tb.append(hd);
+      e.stats.forEach(([k,a,b])=>{const rr=el("div","el-r");rr.append(el("b",null,String(a??"–")),el("span",null,k),el("b",null,String(b??"–")));tb.append(rr)});bd.append(tb)}
+    const lu=e.lineups||{};["oly","opp"].forEach(s=>{const t=lu[s];if(!t||!(t.xi||[]).length)return;const w=el("div","el-p");w.append(el("h5",null,(s==="oly"?"Ενδεκάδα Ολυμπιακού":"Ενδεκάδα αντιπάλου")+(t.formation?" · "+t.formation:"")));
+      w.append(el("p","el-m",t.xi.map(p=>(p.n!=null?p.n+" ":"")+p.name).join(", ")+(t.coach?" — προπονητής: "+t.coach:"")));bd.append(w)});
+    const pl=e.players||{};["oly","opp"].forEach(s=>{const a=pl[s];if(!a||!a.length)return;const w=el("div","el-p");w.append(el("h5",null,s==="oly"?"Κορυφαίοι Ολυμπιακού (βαθμολογία)":"Κορυφαίοι αντιπάλου (βαθμολογία)"));
+      a.forEach(p=>{const l=el("div","el-pl");l.append(el("span",null,p.name),el("b",null,p.rating.toFixed(1)+(p.goals?" · "+p.goals+" γκολ":"")+(p.assists?" · "+p.assists+" ασ.":"")));w.append(l)});bd.append(w)});
+    bd.append(el("p","el-m","Πηγή: API-Sports · ενδέχεται να έχουν καθυστέρηση."))
+  }catch(err){bd.replaceChildren(el("p","el-m","Τα στατιστικά δεν είναι διαθέσιμα αυτή τη στιγμή."))}})();
+  return box}
 function openMatch(it,liveCard){
   const m=it.m,sc=el("div","scrim"),sh=el("div","sheet");sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");
   const oppN=it.opp||"Αντίπαλος";sh.setAttribute("aria-label","Ολυμπιακός – "+oppN);
@@ -1479,6 +1498,7 @@ function openMatch(it,liveCard){
   const fb=el("div","facts");facts.forEach(([k,v])=>{const d=el("div");d.append(el("small",null,k),el("b",null,String(v)));fb.append(d)});body.append(fb);
   if(it.src==="season"&&m.note){const n=el("div","box");n.append(el("h4",null,"Σημείωση"),el("p",null,m.note));body.append(n)}
   if(it.sport==="basketball"&&/euroleague|ευρωλίγκα/i.test(it.comp||"")&&it.bucket!=="next")body.append(elStatsBox(it));
+  if(it.sport==="football"&&it.gender!=="w"&&it.bucket!=="next")body.append(fbStatsBox(it));
   if(it.src==="live"){const lc=liveCardOf(m);lc.classList.add("mc-live");body.append(lc)}
   else{const e=el("div","lc-empty");e.append(el("b",null,"Δεν υπάρχουν αναλυτικά στοιχεία"),el("p",null,"Συνθέσεις, γεγονότα και στατιστικά εμφανίζονται μόνο όταν τα δίνει η πηγή. Για αυτόν τον αγώνα δεν έχουν δοθεί."));body.append(e)}
   const nav=el("div","qk mc-nav");
