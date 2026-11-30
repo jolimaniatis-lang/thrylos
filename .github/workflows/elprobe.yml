@@ -1,0 +1,45 @@
+name: elprobe
+# Χειροκίνητη δοκιμή δομής Euroleague API (δημόσιο, χωρίς κλειδί): τυπώνει μόνο ονόματα πεδίων.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe
+        run: |
+          python3 - <<'PY'
+          import json,urllib.request,datetime
+          def get(u):
+              with urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=25) as r: return json.load(r)
+          y=datetime.date.today(); s="E%d"%(y.year if y.month>=8 else y.year-1)
+          g=get("https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/E/seasons/%s/games?TeamCode=OLY"%s)
+          arr=g if isinstance(g,list) else (g.get("data") or g.get("games") or [])
+          print("games",len(arr)); print("game keys",sorted(arr[0].keys()) if arr else None)
+          done=[x for x in arr if str(x.get("status","")).lower() in("result","finished","final") or x.get("played")]
+          x=(done or arr)[-1] if arr else {}
+          print("sample game",json.dumps(x,ensure_ascii=False)[:600])
+          code=x.get("gameCode") or x.get("code") or x.get("number")
+          print("code",code)
+          for ep in ("Boxscore","Points","PlayByPlay"):
+              try:
+                  d=get("https://live.euroleague.net/api/%s?gamecode=%s&seasoncode=%s"%(ep,code,s))
+              except Exception as e:
+                  print(ep,"ERR",e); continue
+              print("=====",ep,type(d).__name__, list(d.keys())[:20] if isinstance(d,dict) else len(d))
+              if ep=="Boxscore":
+                  st=d.get("Stats",[])
+                  print("teams",len(st), list(st[0].keys()) if st else None)
+                  if st:
+                      ps=st[0].get("PlayersStats",[]); print("player keys",list(ps[0].keys()) if ps else None); print("player ex",json.dumps(ps[0],ensure_ascii=False)[:500] if ps else None)
+                      print("team tot",json.dumps(st[0].get("totr"),ensure_ascii=False)[:400])
+                  print("ByQuarter",json.dumps(d.get("ByQuarter"),ensure_ascii=False)[:300])
+              elif ep=="Points":
+                  r=d.get("Rows",[]); print("rows",len(r)); print(json.dumps(r[:2],ensure_ascii=False)[:500])
+              else:
+                  for k in ("FirstQuarter","SecondQuarter"):
+                      v=d.get(k,[]); print(k,len(v)); print(json.dumps(v[:3],ensure_ascii=False)[:600])
+          PY
