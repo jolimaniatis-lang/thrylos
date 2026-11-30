@@ -1,5 +1,5 @@
 name: apitest
-# Χειροκίνητη δοκιμή API-Sports: 1 αίτημα ανά άθλημα (αγώνες της χθεσινής ημέρας), τυπώνει μόνο σύνοψη/σφάλματα.
+# Χειροκίνητη δοκιμή API-Sports ποδοσφαίρου: ~5 αιτήματα (αγώνας του Ολυμπιακού: events, statistics, lineups, players).
 on:
   workflow_dispatch:
 permissions:
@@ -9,25 +9,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - name: Probe
         env:
           K: ${{ secrets.APISPORTS_KEY }}
         run: |
           [ -n "$K" ] || { echo "Λείπει το secret APISPORTS_KEY"; exit 1; }
-          D=$(date -u -d 'yesterday' +%F)
-          for sp in volleyball handball; do
-            case $sp in football) h=v3.football.api-sports.io; p=fixtures;; *) h=v1.$sp.api-sports.io; p=games;; esac
-            echo "=== $sp $p date=$D"
-            code=$(curl -s -m 20 -D /tmp/h -o /tmp/b.json -w '%{http_code}' -H "x-apisports-key: $K" "https://$h/$p?date=$D&timezone=Europe/Athens")
-            grep -i 'x-ratelimit-requests-remaining' /tmp/h | tr -d '\r' || true
-            echo "HTTP $code"
-            python3 - <<'PY'
-          import json
-          d=json.load(open('/tmp/b.json'))
-          print('errors',d.get('errors')); print('results',d.get('results'))
-          r=d.get('response',[])
-          x=next((z for z in r if z['status']['short']=='FT'),r[0] if r else None)
-          if x: print('SCORES',json.dumps(x.get('scores')),'PERIODS',json.dumps(x.get('periods')),'STATUS',json.dumps(x.get('status')),'TEAMS',[t['name'] for t in x['teams'].values()])
+          python3 - <<'PY'
+          import json,os,re,time,urllib.request,datetime
+          K=os.environ["K"]; H="v3.football.api-sports.io"
+          def get(path):
+              r=urllib.request.urlopen(urllib.request.Request("https://%s/%s"%(H,path),headers={"x-apisports-key":K,"User-Agent":"thrylos"}),timeout=25)
+              rem=r.headers.get("x-ratelimit-requests-remaining"); d=json.load(r); time.sleep(4); return d,rem
+          s=json.load(open("data/schedule/season.json",encoding="utf8"))["matches"]
+          today=datetime.date.today().isoformat()
+          past=[m for m in s if m.get("sport")=="football" and m.get("gender")!="w" and m.get("d","9")<today and (m.get("res") or m.get("score"))]
+          m=sorted(past,key=lambda x:x["d"])[-1]; print("αγώνας",m["d"],m.get("opp"),m.get("comp"),m.get("score"))
+          d,rem=get("fixtures?date=%s&timezone=Europe/Athens"%m["d"]); print("remaining",rem,"results",d.get("results"),"errors",d.get("errors"))
+          fx=next((x for x in d["response"] if any(re.search(r"olympia[ck]os",t["name"],re.I) for t in x["teams"].values()) and "W" not in [t["name"][-1] for t in x["teams"].values() if re.search(r"olympia[ck]os",t["name"],re.I)]),None)
+          if not fx: print("δεν βρέθηκε"); raise SystemExit
+          fid=fx["fixture"]["id"]; print("fixture",fid,fx["teams"]["home"]["name"],fx["goals"],fx["teams"]["away"]["name"],fx["league"]["name"])
+          for ep in ("events","statistics","lineups","players"):
+              try: j,rem=get("fixtures/%s?fixture=%d"%(ep,fid))
+              except Exception as e: print("==",ep,"ERR",e); continue
+              r=j.get("response",[]); print("==",ep,"errors",j.get("errors"),"items",len(r),"remaining",rem)
+              if not r: continue
+              if ep=="events": print([ (e["time"]["elapsed"],e["type"],e["detail"],e["player"]["name"]) for e in r[:6]])
+              elif ep=="statistics": print([(x["type"],x["value"]) for x in r[0]["statistics"]][:16])
+              elif ep=="lineups": print(r[0]["team"]["name"],r[0].get("formation"),r[0].get("coach",{}).get("name"),[p["player"]["name"] for p in r[0]["startXI"]][:11])
+              else: p=r[0]["players"][0]; print(p["player"]["name"],json.dumps(p["statistics"][0])[:600])
           PY
-            sleep 4
-          done
