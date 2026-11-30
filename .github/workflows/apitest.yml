@@ -15,7 +15,7 @@ jobs:
         run: |
           [ -n "$K" ] || { echo "Λείπει το secret APISPORTS_KEY"; exit 1; }
           D=$(date -u -d 'yesterday' +%F)
-          for sp in football basketball volleyball handball; do
+          for sp in volleyball handball; do
             case $sp in football) h=v3.football.api-sports.io; p=fixtures;; *) h=v1.$sp.api-sports.io; p=games;; esac
             echo "=== $sp $p date=$D"
             code=$(curl -s -m 20 -D /tmp/h -o /tmp/b.json -w '%{http_code}' -H "x-apisports-key: $K" "https://$h/$p?date=$D&timezone=Europe/Athens")
@@ -26,7 +26,8 @@ jobs:
           d=json.load(open('/tmp/b.json'))
           print('errors',d.get('errors')); print('results',d.get('results'))
           r=d.get('response',[])
-          if r: print('sample keys',list(r[0].keys())); print(json.dumps(r[0],ensure_ascii=False)[:350])
+          x=next((z for z in r if z['status']['short']=='FT'),r[0] if r else None)
+          if x: print('SCORES',json.dumps(x.get('scores')),'PERIODS',json.dumps(x.get('periods')),'STATUS',json.dumps(x.get('status')),'TEAMS',[t['name'] for t in x['teams'].values()])
           PY
             sleep 4
           done
