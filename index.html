@@ -1077,6 +1077,8 @@ function renderGames(){
   const t=todayStr();
   let list=gmode==="next"?all.filter(x=>!x.score&&x.d>=t):all.filter(x=>x.score).slice().reverse();
   if(!list.length){box.append(el("div","none",gmode==="next"?"Δεν υπάρχουν προγραμματισμένοι αγώνες εδώ.":"Δεν υπάρχουν αποτελέσματα ακόμα."));}
+  if(gmode==="next"&&list.length){const ab=el("button","calb calall","📅 Όλοι οι αγώνες στο ημερολόγιό μου ("+list.length+")");ab.type="button";ab.style.cssText="width:100%;margin:6px 0 12px";
+    ab.onclick=()=>dlICSAll(list,"olympiacos-"+(gfilter==="all"?"ola":gfilter)+(ggender!=="all"?"-"+ggender:""));box.append(ab)}
   let curM=null,sec=null,cnt=0,hdr=null;
   list.forEach(x=>{const dt=new Date(x.d+"T12:00:00");const mk=x.d.slice(0,7);
     if(mk!==curM){curM=mk;sec=el("section","month");hdr=el("div","month-h");hdr.append(MONTHS[dt.getMonth()]+" "+dt.getFullYear(),el("span"));sec.append(hdr);box.append(sec);cnt=0}
@@ -1216,6 +1218,11 @@ function dlICS(it){const m=it.m||{},t=(it.t||m.t||m.kickoff||"").match(/^(\d{1,2
   const title=(it.home!==false?"Ολυμπιακός – "+it.opp:it.opp+" – Ολυμπιακός");
   const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Thrylos Daily//EL","BEGIN:VEVENT","UID:"+ymd+"-"+[...String(it.opp)].map(c=>c.charCodeAt(0).toString(36)).join("")+"@thrylos",t?"DTSTART:"+st:"DTSTART;VALUE=DATE:"+ymd,t?"DTEND:"+en:"DTEND;VALUE=DATE:"+ymd,"SUMMARY:"+title,"DESCRIPTION:"+(it.comp||"")+(m.tv?" · "+m.tv:""),"BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:"+title,"END:VALARM","END:VEVENT","END:VCALENDAR"];
   const blob=new Blob([L.join("\r\n")],{type:"text/calendar;charset=utf-8"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="olympiacos-"+ymd+".ics";document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}
+function dlICSAll(items,name){const pad=n=>String(n).padStart(2,"0");const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Thrylos Daily//EL"];
+  items.forEach(it=>{const ymd=it.d.replace(/-/g,"");const t=(it.t||"").match(/^(\d{1,2}):(\d{2})/);const title=(it.home!==false?"Ολυμπιακός – "+it.opp:it.opp+" – Ολυμπιακός");let a,b;
+    if(t){const h=+t[1],mi=+t[2];a="DTSTART:"+ymd+"T"+pad(h)+pad(mi)+"00";const e=new Date(it.d+"T"+pad(h)+":"+pad(mi)+":00");e.setHours(e.getHours()+2);b="DTEND:"+e.getFullYear()+pad(e.getMonth()+1)+pad(e.getDate())+"T"+pad(e.getHours())+pad(e.getMinutes())+"00"}else{a="DTSTART;VALUE=DATE:"+ymd;b="DTEND;VALUE=DATE:"+ymd}
+    L.push("BEGIN:VEVENT","UID:"+ymd+"-"+[...String(it.opp)].map(c=>c.charCodeAt(0).toString(36)).join("")+"-"+it.sport+"@thrylos",a,b,"SUMMARY:"+title,"DESCRIPTION:"+(it.comp||"")+(it.tv?" · "+it.tv:""),"BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:"+title,"END:VALARM","END:VEVENT")});
+  L.push("END:VCALENDAR");const blob=new Blob([L.join("\r\n")],{type:"text/calendar;charset=utf-8"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name+".ics";document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}
 function openSports(){const sc=el("div","scrim"),sh=el("div","sheet"),body=el("div","sh-body");const x=el("button","sh-close","×");x.type="button";x.setAttribute("aria-label","Κλείσιμο");
   const close=()=>{sc.remove();document.body.style.overflow="";render()};x.onclick=close;sc.onclick=e=>{if(e.target===sc)close()};
   body.append(el("h3",null,"Τα αθλήματά μου"),el("p",null,"Κλείσε όσα δεν σε ενδιαφέρουν· θα κρύβονται από τα νέα, το ημερολόγιο και το live (όταν βλέπεις «Όλα»)."));
