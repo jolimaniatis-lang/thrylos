@@ -16,13 +16,19 @@ now = datetime.datetime.now(ATH); today = now.strftime("%Y-%m-%d")
 season = json.load(open("data/schedule/season.json", encoding="utf8"))["matches"]
 def kick(m):
     mm = re.match(r"^(\d{1,2}):(\d{2})$", m.get("t") or "")
-    return now.replace(hour=int(mm[1]), minute=int(mm[2]), second=0, microsecond=0) if mm else None
+    if not mm: return None
+    y, mo, d = map(int, m["d"].split("-"))
+    return datetime.datetime(y, mo, d, int(mm[1]), int(mm[2]), tzinfo=ATH)
 todo = []
 for m in season:
     if m.get("d") != today or m.get("sport") != "football" or m.get("gender") == "w": continue
     k = kick(m)
     if k and -20*60 <= (now - k).total_seconds() <= 3*3600 + 900: todo.append(m)
-if not todo: sys.exit(0)
+# Συμπλήρωση: αγώνες των τελευταίων 14 ημερών χωρίς τελικά στατιστικά (ένας ανά εκτέλεση, μόνο αν περισσεύουν αιτήματα)
+lo = (now - datetime.timedelta(days=14)).strftime("%Y-%m-%d")
+catch = sorted((m for m in season if m.get("sport") == "football" and m.get("gender") != "w" and lo <= m.get("d", "") < today
+                and (m.get("score") or m.get("res")) and not (doc["matches"].get(m["d"] + "|" + m["opp"]) or {}).get("final")), key=lambda m: m["d"], reverse=True)[:1]
+if not todo and not catch: sys.exit(0)
 rem = [99]
 def get(p):
     r = urllib.request.urlopen(urllib.request.Request("https://%s/%s" % (H, p), headers={"x-apisports-key": key, "User-Agent": "thrylos"}), timeout=25)
@@ -34,8 +40,8 @@ def get(p):
 isoly = lambda n: bool(re.fullmatch(r"olympia[ck]os( piraeus)?", (n or "").strip(), re.I))
 LAB = {"Ball Possession": "Κατοχή", "Total Shots": "Τελικές", "Shots on Goal": "Στην εστία", "Corner Kicks": "Κόρνερ", "Fouls": "Φάουλ",
        "Offsides": "Οφσάιντ", "Yellow Cards": "Κίτρινες", "Red Cards": "Κόκκινες", "Total passes": "Πάσες", "Passes %": "Ακρίβεια πασών", "Goalkeeper Saves": "Επεμβάσεις"}
-for m in todo:
-    if rem[0] < 12: break
+for m in todo + catch:
+    if rem[0] < (12 if m in todo else 40): break
     k = m["d"] + "|" + m["opp"]; e = doc["matches"].get(k) or {}
     if e.get("final"): continue
     if e.get("at") and time.time() - e["at"] < 360: continue
@@ -43,7 +49,7 @@ for m in todo:
         fid = e.get("fid")
         if not fid:
             kk = kick(m)
-            for x in get("fixtures?date=%s&timezone=Europe/Athens" % today):
+            for x in get("fixtures?date=%s&timezone=Europe/Athens" % m["d"]):
                 tn = [x["teams"]["home"]["name"], x["teams"]["away"]["name"]]
                 if not any(isoly(n) for n in tn) or x["league"]["name"] == "Super League 2": continue
                 if kk and abs(datetime.datetime.fromisoformat(x["fixture"]["date"]).timestamp() - kk.timestamp()) > 2700: continue
