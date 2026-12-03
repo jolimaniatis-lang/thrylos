@@ -912,7 +912,7 @@ a.qk-b{display:block;text-decoration:none}
 body[data-view]:not([data-view="news"]) .hero .wrap{padding-bottom:16px;gap:8px}
 body[data-view]:not([data-view="news"]) .hero .updated{display:none}
 body[data-view]:not([data-view="news"]) .hero .headline{font-size:14px;opacity:.85}
-.el-box h4{margin:0 0 8px}.el-r{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--line,#0001);font-size:14px}.el-r b:first-child{text-align:left}.el-r b:last-child{text-align:right}.el-r span{color:var(--muted);font-size:12.5px;align-self:center}.el-h{border-top:0;font-size:13px}.el-p{margin-top:12px}.el-p h5{margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.el-pl{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.el-pl b{font-weight:700;text-align:right}.el-q,.el-m{font-size:12.5px;color:var(--muted);margin:6px 0}</style>
+.el-box h4{margin:0 0 8px}.el-r{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--line,#0001);font-size:14px}.el-r b:first-child{text-align:left}.el-r b:nth-child(3){text-align:right}.el-r span{color:var(--muted);font-size:12.5px;align-self:center}.el-h{border-top:0;font-size:13px}.el-p{margin-top:12px}.el-p h5{margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.el-pl{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.el-pl b{font-weight:700;text-align:right}.el-bar{grid-column:1/-1;display:flex;gap:3px;height:4px;margin-top:-2px}.el-bar i{display:block;height:100%;border-radius:2px}.el-bar i:first-child{background:#e30613;margin-right:auto}.el-bar i:last-child{background:var(--muted);opacity:.45}.el-q,.el-m{font-size:12.5px;color:var(--muted);margin:6px 0}</style>
 </head><body>
 
 <header class="hero">
@@ -1438,6 +1438,10 @@ function renderLive(){
 const ELPT={"2FGM":"Δίποντο","3FGM":"Τρίποντο","FTM":"Ελεύθερη βολή","2FGA":"Αστοχία διπόντου","3FGA":"Αστοχία τριπόντου","FTA":"Αστοχία ελεύθερης","AS":"Ασίστ","TO":"Λάθος","ST":"Κλέψιμο","FV":"Μπλοκ","CM":"Φάουλ","D":"Αμυντικό ριμπάουντ","O":"Επιθετικό ριμπάουντ"};
 const pct=(a,b)=>b?Math.round(100*a/b)+"%":"–";
 const nm=n=>{const p=String(n||"").split(",");if(p.length<2)return String(n||"").trim();const l=p[0].trim().toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase());return l+" "+p[1].trim().charAt(0)+"."};
+function statRow(a,k,b){const rr=el("div","el-r");rr.append(el("b",null,String(a??"–")),el("span",null,k),el("b",null,String(b??"–")));
+  const x=parseFloat(String(a).replace(",",".")),y=parseFloat(String(b).replace(",","."));
+  if(isFinite(x)&&isFinite(y)&&x+y>0){const bar=el("div","el-bar");const l=el("i"),r=el("i");l.style.width=(x/(x+y)*100)+"%";r.style.width=(y/(x+y)*100)+"%";bar.append(l,r);rr.append(bar)}
+  return rr}
 function elStatsBox(it){
   const box=el("div","box el-box");box.append(el("h4",null,"Στατιστικά αγώνα"));const bd=el("div","el-b");bd.append(el("p","el-m","Φόρτωση…"));box.append(bd);
   (async()=>{try{
@@ -1451,7 +1455,7 @@ function elStatsBox(it){
     const rows=[["Πόντοι",t=>t.Points],["Δίποντα",t=>pct(t.FieldGoalsMade2,t.FieldGoalsAttempted2)],["Τρίποντα",t=>pct(t.FieldGoalsMade3,t.FieldGoalsAttempted3)],["Ελεύθερες",t=>pct(t.FreeThrowsMade,t.FreeThrowsAttempted)],["Ριμπάουντ",t=>t.TotalRebounds],["Ασίστ",t=>t.Assistances],["Κλεψίματα",t=>t.Steals],["Λάθη",t=>t.Turnovers],["Μπλοκ",t=>t.BlocksFavour],["Φάουλ",t=>t.FoulsCommited],["Αξιολόγηση",t=>t.Valuation]];
     const tb=el("div","el-t");const nO=/olympiacos/i.test(O.Team||"")?"Ολυμπιακός":O.Team,nP=P.Team||"Αντίπαλος";
     const hd=el("div","el-r el-h");hd.append(el("b",null,"Ολυμπιακός"),el("span"),el("b",null,nP.length>18?nP.slice(0,16)+"…":nP));tb.append(hd);
-    rows.forEach(([k,f])=>{const rr=el("div","el-r");rr.append(el("b",null,String(f(O.totr)??"–")),el("span",null,k),el("b",null,String(f(P.totr)??"–")));tb.append(rr)});bd.append(tb);
+    rows.forEach(([k,f])=>tb.append(statRow(f(O.totr),k,f(P.totr))));bd.append(tb);
     const top=(T,lab)=>{const ps=(T.PlayersStats||[]).filter(p=>p.Minutes&&p.Minutes!=="00:00"&&p.Minutes!=="DNP").sort((a,b)=>(b.Points-a.Points)||(b.Valuation-a.Valuation)).slice(0,3);if(!ps.length)return;
       const w=el("div","el-p");w.append(el("h5",null,lab));ps.forEach(p=>{const l=el("div","el-pl");l.append(el("span",null,nm(p.Player)),el("b",null,p.Points+" π · "+p.TotalRebounds+" ρ · "+p.Assistances+" α · ΑΞ "+p.Valuation));w.append(l)});bd.append(w)};
     top(O,"Κορυφαίοι Ολυμπιακού");top(P,"Κορυφαίοι αντιπάλου");
@@ -1472,7 +1476,7 @@ function fbStatsBox(it){
     if(ev.length){const w=el("div","el-p");w.append(el("h5",null,"Γεγονότα"));ev.forEach(x=>{const l=el("div","el-pl");const ic=x.t==="Goal"?(x.d==="Own Goal"?"⚽ αυτογκόλ":x.d==="Penalty"?"⚽ πέναλτι":"⚽"):(x.d==="Red Card"||x.d==="Second Yellow card"?"🟥":"🟨");
       l.append(el("span",null,x.min+"′ "+ic+" "+x.p+(x.a&&x.t==="Goal"?" (ασ. "+x.a+")":"")),el("b",null,x.s==="oly"?"Ολυμπιακός":it.opp));w.append(l)});bd.append(w)}
     if((e.stats||[]).length){const tb=el("div","el-t");const hd=el("div","el-r el-h");hd.append(el("b",null,"Ολυμπιακός"),el("span"),el("b",null,it.opp.length>18?it.opp.slice(0,16)+"…":it.opp));tb.append(hd);
-      e.stats.forEach(([k,a,b])=>{const rr=el("div","el-r");rr.append(el("b",null,String(a??"–")),el("span",null,k),el("b",null,String(b??"–")));tb.append(rr)});bd.append(tb)}
+      e.stats.forEach(([k,a,b])=>tb.append(statRow(a,k,b)));bd.append(tb)}
     const lu=e.lineups||{};["oly","opp"].forEach(s=>{const t=lu[s];if(!t||!(t.xi||[]).length)return;const w=el("div","el-p");w.append(el("h5",null,(s==="oly"?"Ενδεκάδα Ολυμπιακού":"Ενδεκάδα αντιπάλου")+(t.formation?" · "+t.formation:"")));
       w.append(el("p","el-m",t.xi.map(p=>(p.n!=null?p.n+" ":"")+p.name).join(", ")+(t.coach?" — προπονητής: "+t.coach:"")));bd.append(w)});
     const pl=e.players||{};["oly","opp"].forEach(s=>{const a=pl[s];if(!a||!a.length)return;const w=el("div","el-p");w.append(el("h5",null,s==="oly"?"Κορυφαίοι Ολυμπιακού (βαθμολογία)":"Κορυφαίοι αντιπάλου (βαθμολογία)"));
