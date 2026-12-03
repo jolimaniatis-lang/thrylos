@@ -912,7 +912,9 @@ a.qk-b{display:block;text-decoration:none}
 body[data-view]:not([data-view="news"]) .hero .wrap{padding-bottom:16px;gap:8px}
 body[data-view]:not([data-view="news"]) .hero .updated{display:none}
 body[data-view]:not([data-view="news"]) .hero .headline{font-size:14px;opacity:.85}
-.el-box h4{margin:0 0 8px}.el-r{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--line,#0001);font-size:14px}.el-r b:first-child{text-align:left}.el-r b:nth-child(3){text-align:right}.el-r span{color:var(--muted);font-size:12.5px;align-self:center}.el-h{border-top:0;font-size:13px}.el-p{margin-top:12px}.el-p h5{margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.el-pl{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.el-pl b{font-weight:700;text-align:right}.el-bar{grid-column:1/-1;display:flex;gap:3px;height:4px;margin-top:-2px}.el-bar i{display:block;height:100%;border-radius:2px}.el-bar i:first-child{background:#e30613;margin-right:auto}.el-bar i:last-child{background:var(--muted);opacity:.45}.el-q,.el-m{font-size:12.5px;color:var(--muted);margin:6px 0}</style>
+.el-box h4{margin:0 0 8px}.el-r{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--line,#0001);font-size:14px}.el-r b:first-child{text-align:left}.el-r b:nth-child(3){text-align:right}.el-r span{color:var(--muted);font-size:12.5px;align-self:center}.el-h{border-top:0;font-size:13px}.el-p{margin-top:12px}.el-p h5{margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.el-pl{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.el-pl b{font-weight:700;text-align:right}.el-bar{grid-column:1/-1;display:flex;gap:3px;height:4px;margin-top:-2px}.el-bar i{display:block;height:100%;border-radius:2px}.el-bar i:first-child{background:#e30613;margin-right:auto}.el-bar i:last-child{background:var(--muted);opacity:.45}.el-q,.el-m{font-size:12.5px;color:var(--muted);margin:6px 0}.lvbar{position:fixed;left:0;right:0;top:0;z-index:60;display:none;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 6px) 16px 6px;min-height:44px;background:var(--red);color:#fff;font:800 14px var(--body);cursor:pointer;box-shadow:0 2px 12px #0004}.lvbar.on{display:flex}.lvbar i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}.lvbar small{font-weight:600;opacity:.85}
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-70px);z-index:61;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:700 13px var(--body);box-shadow:0 4px 16px #0003;transition:transform .2s;pointer-events:none}.ptr.on{transform:translate(-50%,0)}
+</style>
 </head><body>
 
 <header class="hero">
@@ -1501,6 +1503,7 @@ function openMatch(it,liveCard){
   const facts=[["Διοργάνωση",it.comp],["Ημερομηνία",dstr],["Ώρα",it.t||m.kickoff||m.t],["Τηλεόραση",m.tv],["Αποτέλεσμα",it.src==="season"&&!m.score&&m.res?({W:"Νίκη",L:"Ήττα",D:"Ισοπαλία"})[m.res]+" (το σκορ δεν έχει καταχωριστεί)":""],["Ομάδα",it.team?TEAM_BY[it.team].name:"Δεν έχει επιβεβαιωθεί η ομάδα"],["Αγώνας",it.home?"Εντός έδρας":"Εκτός έδρας"],["Άθλημα",SPORT[it.sport]||""]].filter(([,v])=>v);
   const fb=el("div","facts");facts.forEach(([k,v])=>{const d=el("div");d.append(el("small",null,k),el("b",null,String(v)));fb.append(d)});body.append(fb);
   if(it.src==="season"&&m.note){const n=el("div","box");n.append(el("h4",null,"Σημείωση"),el("p",null,m.note));body.append(n)}
+  if(it.bucket==="next"||it.bucket==="live"){const nb=el("button","qk-b","🔔 Ειδοποίησέ με για τον αγώνα");nb.type="button";nb.style.cssText="margin:10px 0;min-height:44px";nb.onclick=openNotify;body.append(nb)}
   if(it.sport==="basketball"&&/euroleague|ευρωλίγκα/i.test(it.comp||"")&&it.bucket!=="next")body.append(elStatsBox(it));
   if(it.sport==="football"&&it.gender!=="w"&&it.bucket!=="next")body.append(fbStatsBox(it));
   if(it.src==="live"){const lc=liveCardOf(m);lc.classList.add("mc-live");body.append(lc)}
@@ -2091,5 +2094,17 @@ setView(view);fixCaps();
 
 if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)location.reload()});navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{})}
 try{document.querySelector(".hero").style.setProperty("--hp","url(assets/photos/h3.jpg)")}catch(e){}
+
+/* live μπάρα σε όλες τις οθόνες + τράβηγμα για ανανέωση */
+(function(){const bar=el("div","lvbar");bar.setAttribute("role","button");bar.tabIndex=0;bar.onclick=()=>setView("live");bar.onkeydown=e=>{if(e.key==="Enter")setView("live")};document.body.append(bar);
+  function upd(){let lm=null;try{lm=((live&&live.matches)||[]).find(m=>isLiveConfirmed(m)&&ok({sport:m.sport}))}catch(e){}
+    if(!lm||view==="live"||view==="news"||view==="chat"){bar.classList.remove("on");return}
+    const A=lm.olyScore,B=lm.oppScore,h=lm.home!==false;const sc=h?scoreTxt(A)+" – "+scoreTxt(B):scoreTxt(B)+" – "+scoreTxt(A);
+    bar.replaceChildren(el("i"),el("span",null,h?"Ολυμπιακός "+sc+" "+lm.opp:lm.opp+" "+sc+" Ολυμπιακός"),el("small",null,lm.status==="ht"?"Ημίχρονο":lm.clock||"Live"));bar.classList.add("on")}
+  setInterval(upd,4000);setTimeout(upd,1500);
+  const pt=el("div","ptr","Ανανέωση…");document.body.append(pt);let y0=null,dy=0;
+  addEventListener("touchstart",e=>{y0=(scrollY<=0&&!document.querySelector(".scrim"))?e.touches[0].clientY:null;dy=0},{passive:true});
+  addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;pt.textContent=dy>80?"Άφησε για ανανέωση":"Τράβα για ανανέωση";pt.classList.toggle("on",dy>30)},{passive:true});
+  addEventListener("touchend",async()=>{pt.classList.remove("on");if(y0!=null&&dy>80){pt.textContent="Ανανέωση…";pt.classList.add("on");try{AUTO.busy=false;await Promise.allSettled([autoPoll(),ghPoll()]);render()}catch(e){}setTimeout(()=>pt.classList.remove("on"),600)}y0=null;dy=0},{passive:true})})();
 </script>
 </body></html>
