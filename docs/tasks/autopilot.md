@@ -44,3 +44,7 @@
 4. schedule/amateur: τα next/last κάθε τμήματος είναι της 30/10–4/11· ενημέρωσέ τα και κράτα τα ενημερωμένα.
 5. schedule/scorers, schedule/discipline (από 1/11) και schedule/betting (από 5/11): ανανέωση σύμφωνα με το docs/tasks/betting.md.
 6. schedule/legends: έχει μόνο μπάσκετ· πρόσθεσε θρύλους ποδοσφαίρου και άλλων τμημάτων ΜΟΝΟ από επίσημες σελίδες του συλλόγου.
+
+
+## ΑΥΤΟΜΑΤΟΣ ΕΛΕΓΧΟΣ ΠΡΟΓΡΑΜΜΑΤΟΣ (GitHub Actions, news.yml, κάθε ~3 ώρες)
+`tools/schedule_check.py` συγκρίνει τους επόμενους αγώνες του data/schedule/season.json με το 365scores και γράφει `schedulefixes.json` στο branch `news-data` (fixes: νέα ώρα/ημέρα· adds: αγώνες που λείπουν· unresolved: αμφίσημα). Η εφαρμογή τα εφαρμόζει μόνη της στο ημερολόγιο και στο .ics. ΚΑΘΕ εκτέλεση του πιλότου: διάβασε `git show origin/news-data:schedulefixes.json`, επιβεβαίωσε τις αλλαγές/προσθήκες με δεύτερη πηγή και ενσωμάτωσέ τες μόνιμα στο season.json (ελληνικά ονόματα αντιπάλων, σωστή διοργάνωση). Τα unresolved έλεγξέ τα χειροκίνητα.

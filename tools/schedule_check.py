@@ -37,8 +37,8 @@ for i in range(DAYS + 1):
         if g.get("sportId") not in SPN or not (is_oly(h) or is_oly(a)): continue
         try: st = datetime.datetime.fromisoformat(g["startTime"]).astimezone(ATH)
         except Exception: continue
-        oh = is_oly(h); opp = (a if oh else h).get("name", "")
-        G.append({"k": (g["sportId"], is_w(h if oh else a) or is_w(h) or is_w(a)), "d": st.date().isoformat(), "t": st.strftime("%H:%M"), "opp": opp, "home": oh, "comp": g.get("competitionDisplayName") or "", "sid": g["sportId"], "id": g.get("id")})
+        oh = is_oly(h); opp = re.sub(r"\s*\((W|Women)\)\s*$", "", (a if oh else h).get("name", "")).strip()
+        G.append({"k": (g["sportId"], is_w(h if oh else a) or is_w(h) or is_w(a)), "d": st.date().isoformat(), "t": st.strftime("%H:%M"), "opp": opp, "home": oh, "comp": re.sub(r"\s*\((W|Women)\)", "", g.get("competitionDisplayName") or ""), "sid": g["sportId"], "id": g.get("id")})
 print("πηγή:", len(G), "αγώνες · πρόγραμμα:", len(S))
 fixes, adds, unres = [], [], []
 byk = {}
