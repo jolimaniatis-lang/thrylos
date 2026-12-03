@@ -1081,8 +1081,6 @@ function renderGames(){
   const t=todayStr();
   let list=gmode==="next"?all.filter(x=>!x.score&&x.d>=t):all.filter(x=>x.score).slice().reverse();
   if(!list.length){box.append(el("div","none",gmode==="next"?"Δεν υπάρχουν προγραμματισμένοι αγώνες εδώ.":"Δεν υπάρχουν αποτελέσματα ακόμα."));}
-  if(gmode==="next"&&list.length){const ab=el("button","calb calall","📅 Όλοι οι αγώνες στο ημερολόγιό μου ("+list.length+")");ab.type="button";ab.style.cssText="width:100%;margin:6px 0 12px";
-    ab.onclick=()=>dlICSAll(list,"olympiacos-"+(gfilter==="all"?"ola":gfilter)+(ggender!=="all"?"-"+ggender:""));box.append(ab)}
   let curM=null,sec=null,cnt=0,hdr=null;
   list.forEach(x=>{const dt=new Date(x.d+"T12:00:00");const mk=x.d.slice(0,7);
     if(mk!==curM){curM=mk;sec=el("section","month");hdr=el("div","month-h");hdr.append(MONTHS[dt.getMonth()]+" "+dt.getFullYear(),el("span"));sec.append(hdr);box.append(sec);cnt=0}
@@ -1234,9 +1232,13 @@ function dlICSAll(items,name){const pad=n=>String(n).padStart(2,"0");const L=["B
   L.push("END:VCALENDAR");const blob=new Blob([L.join("\r\n")],{type:"text/calendar;charset=utf-8"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name+".ics";document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}
 function openSports(){const sc=el("div","scrim"),sh=el("div","sheet"),body=el("div","sh-body");const x=el("button","sh-close","×");x.type="button";x.setAttribute("aria-label","Κλείσιμο");
   const close=()=>{sc.remove();document.body.style.overflow="";render()};x.onclick=close;sc.onclick=e=>{if(e.target===sc)close()};
-  body.append(el("h3",null,"Τα αθλήματά μου"),el("p",null,"Κλείσε όσα δεν σε ενδιαφέρουν· θα κρύβονται από τα νέα, το ημερολόγιο και το live (όταν βλέπεις «Όλα»)."));
+  body.append(el("h3",null,"Τα αθλήματά μου"),el("p",null,"Κλείσε όσα δεν σε ενδιαφέρουν· θα κρύβονται από τα νέα, το ημερολόγιο και το live. Με το 📅 περνάς όλους τους επόμενους αγώνες ενός αθλήματος στο ημερολόγιό σου με μία κίνηση."));
   [["football","Ποδόσφαιρο"],["basketball","Μπάσκετ"],["amateur","Πόλο & λοιπά τμήματα"]].forEach(([k,l])=>{const r=el("label");r.style.cssText="display:flex;align-items:center;gap:12px;min-height:48px;font:700 16px var(--body)";const c=document.createElement("input");c.type="checkbox";c.checked=!HID.includes(k);c.style.cssText="width:22px;height:22px";
-    c.onchange=()=>{HID=c.checked?HID.filter(v=>v!==k):[...HID,k];try{localStorage.setItem("thr_hid",JSON.stringify(HID))}catch(_){}};r.append(c,l);body.append(r)});
+    c.onchange=()=>{HID=c.checked?HID.filter(v=>v!==k):[...HID,k];try{localStorage.setItem("thr_hid",JSON.stringify(HID))}catch(_){}};
+    const nn=()=>((season&&season.matches)||[]).filter(m=>!m.score&&m.d>=todayStr()&&SP(m.sport)===k);
+    const w=el("div");w.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)";r.style.borderBottom="0";
+    const cb=el("button","calb","📅 Όλοι οι αγώνες στο ημερολόγιο ("+nn().length+")");cb.type="button";cb.onclick=()=>{const l2=nn();if(l2.length)dlICSAll(l2,"olympiacos-"+k)};cb.disabled=!nn().length;
+    r.append(c,l);w.append(r,cb);body.append(w)});
   sh.append(x,body);sc.append(sh);document.body.append(sc);document.body.style.overflow="hidden"}
 function openNotify(){const sc=el("div","scrim"),sh=el("div","sheet"),body=el("div","sh-body");const x=el("button","sh-close","×");x.type="button";x.setAttribute("aria-label","Κλείσιμο");
   const close=()=>{sc.remove();document.body.style.overflow=""};x.onclick=close;sc.onclick=e=>{if(e.target===sc)close()};
