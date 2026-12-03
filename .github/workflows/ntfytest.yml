@@ -4,4 +4,6 @@ jobs:
   t:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -s -o /dev/null -w "%{http_code}\n" -H "Title: Thrylos Daily" -d "Test: ntfy notifications work" https://ntfy.sh/thrylos-live-7180ddbbfd
+      - name: send
+        run: |
+          curl -s -o /dev/null -w "%{http_code}\n" -H "Title: Thrylos Daily" -d "Test: ntfy notifications work" https://ntfy.sh/thrylos-live-7180ddbbfd
