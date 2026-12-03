@@ -1021,7 +1021,10 @@ function renderMoreMenu(){const box=$("#more");box.replaceChildren();const unrea
     items.forEach(([k,label,sub,kind])=>{const b=el("button","mm-i");b.type="button";b.dataset.go=k;const ic2=el("span","mm-ic");ic2.innerHTML=MI[k];const tx=el("span","mm-t");tx.append(el("b",null,label),el("small",null,sub));
       b.append(ic2,tx);if(k==="chat"&&unread)b.append(el("span","mm-dot","νέα"));b.append(el("span","mm-go","›"));
       b.addEventListener("click",()=>{if(kind==="v"){setView(k)}else{mmenu=false;mtab=k;if(k==="teams")teamSel=null;try{localStorage.setItem("thr_m",mtab)}catch(_){}setView("more")}});l.append(b)});
-    sec.append(l);box.append(sec)})}
+    sec.append(l);box.append(sec)});
+  {const sec=el("section","mm");sec.append(el("h3","mm-h","Ρυθμίσεις"));const l=el("div","mm-l");
+    [["🔔","Ειδοποιήσεις","Για αγώνες και τελικά σκορ",openNotify],["⚙️","Τα αθλήματά μου","Διάλεξε ποια αθλήματα βλέπεις",openSports]].forEach(([i,t,sub,fn])=>{const b=el("button","mm-i");b.type="button";const ic2=el("span","mm-ic",i);const tx=el("span","mm-t");tx.append(el("b",null,t),el("small",null,sub));b.append(ic2,tx,el("span","mm-go","›"));b.onclick=fn;l.append(b)});
+    sec.append(l);box.append(sec)}}
 function upcomingOpps(){const t=todayStr();return ((opps&&opps.list)||[]).filter(o=>o.d>=t).sort((a,b)=>(a.d+(a.t||"")).localeCompare(b.d+(b.t||"")))}
 function renderTabs(){const box=$("#tabs");box.replaceChildren();
   if(view==="more"){MORE.forEach(([k,label])=>{const b=el("button","tab");b.dataset.mt=k;b.setAttribute("aria-pressed",k===mtab?"true":"false");b.append(label);box.append(b)});return}
@@ -1381,7 +1384,7 @@ function mkMatchRow(it,lc){
   const bd=el("span","st-badge"+(it.bucket==="live"?" live":""),it.bucket==="done"?(it.olyS==null||it.oppS==null?"":"ΤΕΛΙΚΟ"):it.bucket==="live"?"LIVE":it.bucket==="stale"?"ΕΚΚΡΕΜΕΙ":"ΠΡΟΣΕΧΩΣ");
   r.append(when,mid);if(bd.textContent)r.append(bd);r.append(...[]);;r.onclick=()=>openMatch(it,lc||liveCardOf);return r}
 /* Φάση 2: Live Center */
-let lcS="all",lcSp="all",lcC="all",lcG="all",lcOpen=false;
+
 const WDS=["Κυρ","Δευ","Τρί","Τετ","Πέμ","Παρ","Σάβ"];
 function compKey(c,sport){const parts=String(c||"").split(" · ").map(x=>x.trim());
   if(parts.length>1&&/^(Βόλεϊ|Πόλο|Χάντμπολ|Μπάσκετ γυναικών)/.test(parts[0]))return parts[0]+" · "+parts[1].replace(/\s*\d+[ηο]ς?\s*(αγων|αγωνιστική|όμιλος).*$/i,"").trim();
@@ -1421,28 +1424,9 @@ function renderLive(){
     l2.textContent=stamp?"Τελευταία ενημέρωση "+clk+" · "+ago(new Date(liveStamp()||Date.now()).toISOString())+(age>LIVE_FRESH?" · παλιά δεδομένα":""):"Δεν υπάρχει ώρα ενημέρωσης"};tick();ltimer=setInterval(tick,30000);
   box.append(bar);
   if(!all.length){const e=el("div","empty");const ph=el("img","lc-ph");ph.src="assets/photos/live.jpg";ph.alt="";ph.loading="lazy";e.append(ph,el("b",null,"Δεν υπάρχουν αγώνες"),el("p",null,"Όταν παίζει ο Ολυμπιακός, εδώ βλέπεις ζωντανά σκορ, λεπτό και λεπτομέρειες."));box.append(e);return}
-  /* φίλτρα: κατάσταση · άθλημα · διοργάνωση (συνδυάζονται) */
-  const inSp=x=>(lcSp==="all"||lcNorm(x)===lcSp)&&(lcG==="all"||x.gender===lcG);
-  const inSt=x=>lcS==="all"||x.bucket===lcS||(lcS==="live"&&x.bucket==="stale");
-  const base=all.filter(inSp).filter(inSt);
-  const comps=[...new Set(all.filter(inSp).map(x=>compKey(x.comp,x.sport)))].sort();
-  if(lcC!=="all"&&!comps.includes(lcC))lcC="all";
-  const list=base.filter(x=>lcC==="all"||compKey(x.comp,x.sport)===lcC);
-  const hidU=lcG==="all"?0:all.filter(x=>!x.team&&(lcSp==="all"||lcNorm(x)===lcSp)&&(lcS==="all"||x.bucket===lcS||(lcS==="live"&&x.bucket==="stale"))).length;
-  const chips=(label,arr,cur,set)=>{const w=el("div","lc-f");w.setAttribute("role","group");w.setAttribute("aria-label",label);const sg=el("div","seg");
-    arr.forEach(([k,l,n])=>{const b=el("button","tab",l);b.type="button";b.dataset.k=k;b.setAttribute("aria-pressed",String(k===cur));if(n!=null)b.append(el("span","n",String(n)));b.onclick=()=>{set(k);renderLive()};sg.append(b)});w.append(sg);return w};
-  const cnt=(f)=>all.filter(inSp).filter(f).length;
-  const fS=chips("Κατάσταση",[["all","Όλοι",all.filter(inSp).length],["live","Live",cnt(x=>x.bucket==="live"||x.bucket==="stale")],["next","Προσεχείς",cnt(x=>x.bucket==="next")],["done","Ολοκληρωμένοι",cnt(x=>x.bucket==="done")]],lcS,k=>lcS=k);fS.dataset.f="status";
-  const sps=[["all","Όλα τα αθλήματα"],["football","Ποδόσφαιρο"],["basketball","Μπάσκετ"],["amateur","Ερασιτέχνης"]];
-  const fSp=chips("Άθλημα",sps.map(([k,l])=>[k,l,k==="all"?null:all.filter(x=>lcNorm(x)===k).length]),lcSp,k=>lcSp=k);fSp.dataset.f="sport";
-  const fG=chips("Ομάδα",[["all","Ανδρών & γυναικών"],["m","Ανδρών"],["w","Γυναικών"]],lcG,k=>lcG=k);fG.dataset.f="gender";
-  const fC=chips("Διοργάνωση",[["all","Όλες οι διοργανώσεις"],...comps.map(c=>[c,c])],lcC,k=>lcC=k);fC.dataset.f="comp";
-  const fw=el("div","lc-filters");const nAct=(lcSp!=="all")+(lcG!=="all")+(lcC!=="all");const more=el("div","lc-more");more.hidden=!lcOpen;more.append(fSp,fG,fC);
-  const tg=el("button","lc-tg","Φίλτρα"+(nAct?" · "+nAct:""));tg.type="button";tg.setAttribute("aria-expanded",String(lcOpen));tg.onclick=()=>{lcOpen=!lcOpen;more.hidden=!lcOpen;tg.setAttribute("aria-expanded",String(lcOpen))};
-  const r1=el("div","lc-r1");r1.append(fS,tg);fw.append(r1,more);box.append(fw);
-  if(!nLive&&!nPend&&(lcS==="all"||lcS==="live")){const e=el("div","lc-empty");const ph=el("img","lc-ph");ph.src="assets/photos/live.jpg";ph.alt="";ph.loading="lazy";e.append(ph,el("b",null,"Δεν παίζει κάποιος αγώνας αυτή τη στιγμή"),el("p",null,"Δες παρακάτω τα προσεχή και τα πρόσφατα αποτελέσματα· όταν ξεκινήσει αγώνας εμφανίζεται εδώ αυτόματα."));box.append(e)}
-  if(!list.length){const e=el("div","none","Κανένας αγώνας με αυτά τα φίλτρα.");const rb=el("button","moreb","Καθαρισμός φίλτρων");rb.type="button";rb.onclick=()=>{lcS=lcSp=lcC=lcG="all";renderLive()};box.append(e,rb)}
-  if(hidU){const nt=el("div","un-note");nt.append(hidU+(hidU===1?" αγώνας δεν περιλαμβάνεται":" αγώνες δεν περιλαμβάνονται")+" (δεν έχει επιβεβαιωθεί η ομάδα). ");const bb=el("button","moreb","Δες όλους");bb.type="button";bb.onclick=()=>{lcG="all";renderLive()};nt.append(bb);box.append(nt)}
+  /* Live = μόνο ό,τι παίζεται τώρα ή σήμερα· το υπόλοιπο πρόγραμμα/αποτελέσματα ζει στους Αγώνες */
+  const list=all.filter(x=>x.bucket==="live"||x.bucket==="stale"||x.d===t);const hidU=0;
+  if(!nLive&&!nPend&&!list.length){const e=el("div","lc-empty");const ph=el("img","lc-ph");ph.src="assets/photos/live.jpg";ph.alt="";ph.loading="lazy";e.append(ph,el("b",null,"Δεν παίζει κάποιος αγώνας αυτή τη στιγμή"),el("p",null,"Όταν ξεκινήσει αγώνας εμφανίζεται εδώ αυτόματα. Το πρόγραμμα και τα αποτελέσματα είναι στους Αγώνες."));box.append(e)}
   const order={live:0,stale:1,next:2,done:3};
   const hasLive=k=>list.some(x=>lcNorm(x)===k&&(x.bucket==="live"||x.bucket==="stale"));
   [["football","Ποδόσφαιρο"],["basketball","Μπάσκετ"],["amateur","Ερασιτέχνης"]].sort((p1,p2)=>(hasLive(p2[0])?1:0)-(hasLive(p1[0])?1:0)).forEach(([k,title])=>{
@@ -1455,6 +1439,7 @@ function renderLive(){
       const r=mkMatchRow(it,liveCard);sec.insertBefore(r,more.parentNode?more:null)};
     g.slice(0,CAP).forEach(addRow);if(g.length>CAP){sec.append(more);more.onclick=()=>{g.slice(CAP).forEach(addRow);more.remove()}}
     box.append(sec)});
+  {const go=el("button","moreb","Όλο το πρόγραμμα και τα αποτελέσματα ›");go.type="button";go.onclick=()=>{gmode="next";setView("games")};box.append(go)}
   const ft=el("p","foot","Ορισμένα σκορ ποδοσφαίρου/μπάσκετ: ");const sa=el("a",null,"Powered by SportScore");sa.href="https://sportscore.com";sa.target="_blank";sa.rel="noopener";ft.append(sa);box.append(ft);
 }
 /* Φάση 2: Match Center (φύλλο λεπτομερειών αγώνα) */
@@ -1986,12 +1971,6 @@ function render(){
     const meta=el("div","lead-m");meta.append(el("span",null,[KIND[lead.kind],lead.source].filter(Boolean).join(" · ")));
     if(lead.url){const a=el("a",null,"Διάβασε στην πηγή ↗");a.href=lead.url;a.target="_blank";a.rel="noopener";meta.append(a)}L.append(meta);app.append(L)}
 
-  const fx=(cur.fixtures||[]).filter(ok);
-  if(fx.length){const s=el("section");const h=el("div","grp-h");h.append(el("h2",null,"Πρόγραμμα"),el("span","cnt",fx.length+""));
-    const r=el("div","rail fxr");r.tabIndex=0;r.setAttribute("aria-label","Αγώνες της ημέρας");fx.forEach(f=>{const c=el("div","fx");const top=el("div","fx-top");top.append(ic(f.sport,f.comp+" "+f.match),el("div","fx-time",f.time||""));
-      c.append(top,el("div","fx-day",f.day||""),el("div","fx-match",f.match),el("div","fx-meta",[f.comp,f.tv].filter(Boolean).join(" · ")));r.append(c)});
-    s.append(h,r);app.append(s)}
-
   const its1=(cur.items||[]).filter(ok).filter(i=>i!==lead);
   const kinds=[...new Set(its1.map(i=>i.kind).filter(k=>KINDP[k]))];if(kfilter!=="all"&&!kinds.includes(kfilter))kfilter="all";
   if(kinds.length>1){const kc=el("div","kchips");kc.setAttribute("role","group");kc.setAttribute("aria-label","Είδος είδησης");
@@ -2015,37 +1994,6 @@ function render(){
   else if(filter==="all"){["football","basketball","amateur"].forEach(k=>{const a=its.filter(i=>SP(i.sport)===k);if(a.length)app.append(mkGroup(SPORT[k],a,k))});
     const rest=its.filter(i=>!SPORT[i.sport]);if(rest.length)app.append(mkGroup("Άλλα",rest))}
   else app.append(mkGroup(SPORT[SP(filter)]||"Νέα",its));
-
-  const sx=seasonKeep;
-  if(filter==="all"&&sx&&Array.isArray(sx.matches)){
-    const SC=({football:"#E3263F",basketball:"#F28C28",polo:"#2B7BE3",amateur:"#2FA36B"});
-    const mkRes=m=>{const c=el("div","rs");c.style.setProperty("--acc",SC[SP(m.sport)]||"var(--red)");const top=el("div","rs-top");top.append(ic(m.sport,m.comp),el("span","rs-d",fmtShort(m.d)));
-      const pr=m.score?String(m.score).split("-"):[];const oly=pr.length===2?pr:["",""];
-      const L={n:"Ολυμπιακός",s:oly[0]},R={n:m.opp,s:oly[1]};const [A,B]=m.home===false?[R,L]:[L,R];
-      const row=el("div","rs-row");[A,B].forEach(t=>{const l=el("div","rs-t");l.append(crest(t.n,"",m.sport),el("span",null,t.n),el("b",null,t.s));row.append(l)});
-      const res=m.res==="W"?"Νίκη":m.res==="L"?"Ήττα":m.res==="D"?"Ισοπαλία":"";
-      c.append(top,row,el("div","rs-m",[res,m.comp].filter(Boolean).join(" · ")));if(res)c.dataset.res=m.res;return c};
-    const done=sx.matches.filter(m=>m.score).sort((a,b)=>(b.d+(b.t||"")).localeCompare(a.d+(a.t||""))).slice(0,8);
-    if(done.length){const s5=el("section");const h5=el("div","grp-h");h5.append(el("h2",null,"Πρόσφατα αποτελέσματα"),el("span","cnt",done.length+""));
-      const r5=el("div","rail rs-rail");r5.tabIndex=0;r5.setAttribute("aria-label","Τελευταία αποτελέσματα");done.forEach(m=>r5.append(mkRes(m)));s5.append(h5,r5);app.append(s5)}
-    const am=sx.matches.filter(m=>SP(m.sport)==="amateur");
-    const aD=am.filter(m=>m.score).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,3),aN=am.filter(m=>!m.score&&m.d>=todayStr()).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,3);
-    if(aD.length||aN.length){const s6=el("section","amx");const h6=el("div","grp-h");h6.append(ic("amateur"),el("h2",null,"Ερασιτέχνης"));
-      const g=el("div","amx-g");
-      const col=(t,arr,res)=>{const d=el("div","amx-c");d.append(el("h3",null,t));if(!arr.length)d.append(el("p","amx-e","Δεν υπάρχουν ακόμα."));
-        arr.forEach(m=>{const r=el("div","amx-r");r.append(el("span","amx-d",fmtShort(m.d)),el("span","amx-n",(m.home===false?m.opp+" – Ολυμπιακός":"Ολυμπιακός – "+m.opp)),el("span","amx-s",res?(m.home===false?String(m.score).split("-").reverse().join("-"):m.score):(m.t||"")));
-          r.title=m.comp||"";d.append(r,el("small","amx-cp",m.comp||""))});return d};
-      g.append(col("Τελευταία αποτελέσματα",aD,true),col("Επόμενοι αγώνες",aN,false));
-      const all=el("button","moreb","Όλα τα αθλήματα ›");all.type="button";all.onclick=()=>{gfilter="amateur";gmode="next";setView("games")};
-      const allT=el("button","moreb","Όλες οι ομάδες ›");allT.type="button";allT.onclick=()=>{teamSel=null;mmenu=false;mtab="amateur";try{localStorage.setItem("thr_m",mtab)}catch(_){}setView("more")};s6.append(h6,g,all,allT);app.append(s6)}
-    const q=el("section");const hq=el("div","grp-h");hq.append(el("h2",null,"Γρήγορη πρόσβαση"));const qg=el("div","qk");
-    [["Βαθμολογίες","standings"],["Σκόρερ","scorers"],["Τιμωρίες","discipline"],["Μεταγραφές","rumors"]].forEach(([l,k])=>{const b=el("button","qk-b",l);b.type="button";b.onclick=()=>{mmenu=false;mtab=k;try{localStorage.setItem("thr_m",mtab)}catch(_){}setView("more")};qg.append(b)});
-    [["Ημερολόγιο αγώνων","games"],["Ρόστερ","roster"]].forEach(([l,k])=>{const b=el("button","qk-b",l);b.type="button";b.onclick=()=>setView(k);qg.append(b)});
-    {const b=el("button","qk-b","🔎 Αναζήτηση ειδήσεων");b.type="button";b.onclick=()=>{mmenu=false;mtab="archive";try{localStorage.setItem("thr_m",mtab)}catch(_){}setView("more");setTimeout(()=>{const i=document.querySelector("#more .srch");if(i)i.focus()},80)};qg.append(b)}
-    {const b=el("button","qk-b","🔔 Ειδοποιήσεις");b.type="button";b.onclick=openNotify;qg.append(b)}
-    {const b=el("button","qk-b","⚙️ Τα αθλήματά μου");b.type="button";b.onclick=openSports;qg.append(b)}
-    {const b=el("button","qk-b","Οι 10 ομάδες");b.type="button";b.onclick=()=>{teamSel=null;mmenu=false;mtab="teams";try{localStorage.setItem("thr_m",mtab)}catch(_){}setView("more")};qg.append(b)}
-    q.append(hq,qg);app.append(q)}
 
   const bet=(cur.betting||[]).filter(b=>typeof b==="string"||ok(b));
   if(bet.length){const s3=el("section");const h3=el("div","sec-h");h3.append(el("h2",null,"Για τα στοιχήματα"));
