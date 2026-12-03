@@ -1153,7 +1153,7 @@ const GH={fin:{},news:null,stand:null};
 async function ghJson(p){const r=await fetch(RAWB+p+"?t="+Math.floor(Date.now()/60000),{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
 /* αγώνας του ημερολογίου χωρίς σκορ + τελικό από την πηγή του live = σκορ (Ολυμπιακός πρώτα, όπως στο ημερολόγιο) */
 function applyFixes(){const ms=season&&season.matches,fx=GH.fix;if(!Array.isArray(ms)||!fx)return false;let ch=false;
-  (fx.fixes||[]).forEach(f=>{const m=ms.find(x=>x.d===f.d&&nrm(x.opp)===nrm(f.opp)&&x.sport===f.sport&&!x.score);if(!m)return;if(f.newD&&f.newD!==m.d){m.d=f.newD;ch=true}if(f.t&&f.t!==m.t){m.t=f.t;ch=true}if(ch)m.autoFix=1});
+  (fx.fixes||[]).forEach(f=>{const m=ms.find(x=>x.d===f.d&&nrm(x.opp)===nrm(f.opp)&&x.sport===f.sport&&!x.score);if(!m)return;let c2=false;if(f.newD&&f.newD!==m.d){m.d=f.newD;c2=true}if(f.t&&f.t!==m.t){m.t=f.t;c2=true}if(c2){ch=true;if(!m.autoFix){m.autoFix=1;m.note="⚠️ Άλλαξε ημέρα/ώρα"+(m.note?" · "+m.note:"")}}});
   (fx.adds||[]).forEach(a=>{if(!a.d||!a.opp||ms.some(x=>x.d===a.d&&(nrm(x.opp)===nrm(a.opp)||(x.sport===a.sport&&(x.gender||"m")===(a.gender||"m")&&x.t===a.t))))return;ms.push({d:a.d,t:a.t,opp:a.opp,home:a.home!==false,comp:a.comp,sport:a.sport,gender:a.gender,autoAdd:1});ch=true});
   if(ch)ms.sort((x,y)=>(x.d+(x.t||"")).localeCompare(y.d+(y.t||"")));return ch}
 function applyFinals(){const ms=season&&season.matches;if(!Array.isArray(ms))return false;let ch=applyFixes();
@@ -1736,6 +1736,7 @@ function renderMore(){const box=$("#more");box.replaceChildren();
   if(mtab==="amateur"){renderAmateurHub(box);return}
   if(mtab==="scorers"){const ss=seasonStats();if(ss)box.append(ss)}
   const d=X[mtab];if(!d){if(!box.children.length)box.append(emptyBox(MEMPTY[mtab]));return}
+  {const ud=parseUpd(d.updatedAt);if(ud&&!isNaN(ud)&&Date.now()-ud.getTime()>3*864e5){const sb=el("div","stale-b");sb.setAttribute("role","status");sb.append(el("b",null,"Τελευταία ενημέρωση: "+updTxt(d.updatedAt)),el("span",null,"Τα στοιχεία εδώ μπορεί να μην είναι τα πιο πρόσφατα."));box.insertBefore(sb,box.firstChild)}}
   if(mtab==="standings"||mtab==="scorers"){const ts=mtab==="standings"?standTables(d.tables):(d.tables||[]);if(!ts.length){box.append(emptyBox(MEMPTY[mtab]));return}ts.forEach(t=>box.append(tableCard(t)))}
   else if(mtab==="discipline"){const its=d.items||[];if(!its.length){box.append(emptyBox(MEMPTY[mtab]));return}
     DSC.forEach(([k,label,col])=>{const l=its.filter(x=>x.type===k);if(!l.length)return;const s=el("section");const h=el("h3","grp-h",label);h.append(el("span","st "+col,String(l.length)));s.append(h);
