@@ -1,0 +1,29 @@
+name: watchdog
+on:
+  schedule:
+    - cron: "20 6,12,18 * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Δοκιμαστικό μήνυμα Telegram"
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Έλεγχος
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST: ${{ github.event.inputs.test }}
+        run: |
+          if [ -n "$TEST" ]; then
+            if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "ΛΕΙΠΟΥΝ τα μυστικά Telegram"; exit 1; fi
+            curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=✅ Θρύλος Daily: δοκιμή ειδοποίησης" | head -c 200
+          else
+            python3 tools/watchdog.py --send
+          fi
