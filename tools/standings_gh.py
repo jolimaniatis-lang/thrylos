@@ -28,6 +28,19 @@ try:
                 COMPS.insert(1, ["uel", g["competitionId"], "football", "Europa League · League Phase", "fb"]); break
 except Exception as e:
     print("europa:", str(e)[:100])
+# Χάντμπολ Premier (ανδρών): ο κωδικός διοργάνωσης βρίσκεται από τον πιο πρόσφατο αγώνα του ημερολογίου
+try:
+    season = json.load(open("data/schedule/season.json", encoding="utf8"))["matches"]
+    past = sorted((m for m in season if re.search(r"handball premier", m.get("comp") or "", re.I) and m.get("d", "9") <= now.date().isoformat()), key=lambda m: m["d"])
+    if past:
+        y, mo, d = past[-1]["d"].split("-"); ds = "%s/%s/%s" % (d, mo, y)
+        j = get("games/allscores/", lang=1, startDate=ds, endDate=ds, showOdds="false")
+        for g in j.get("games", []):
+            if g.get("sportId") != 1 and re.search(r"premier|handball", (g.get("competitionDisplayName") or ""), re.I) and any(re.search(r"olympia[ck]os", c.get("name", ""), re.I) and c.get("countryId") == 13 for c in (g["homeCompetitor"], g["awayCompetitor"])):
+                print("handball comp", g["competitionId"], g.get("competitionDisplayName"))
+                COMPS.append(["hm", g["competitionId"], "amateur", "Χάντμπολ ανδρών · Handball Premier", "wlp"]); break
+except Exception as e:
+    print("handball:", str(e)[:100])
 COLS = {"fb": ["Θ", "Ομάδα", "Αγ.", "Ν", "Ι", "Η", "Γκολ", "Βαθ."], "wl": ["Θ", "Ομάδα", "Αγ.", "Ν", "Η"], "wlp": ["Θ", "Ομάδα", "Αγ.", "Ν", "Η", "Βαθ."]}
 # όπου η πηγή δεν δίνει ελληνικό όνομα (μόνο βέβαιες αντιστοιχίες· ό,τι λείπει μένει όπως το δίνει η πηγή)
 GR = {"Olympiacos": "Ολυμπιακός", "Olympiakos": "Ολυμπιακός", "Panathinaikos": "Παναθηναϊκός", "PAOK": "ΠΑΟΚ", "AEK": "ΑΕΚ", "AEK Athens": "ΑΕΚ", "Aris": "Άρης", "AS Aris": "Άρης",
