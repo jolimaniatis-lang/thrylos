@@ -8,6 +8,10 @@ on:
         description: "Δοκιμαστικό μήνυμα Telegram"
         required: false
         default: ""
+      msg:
+        description: "Κείμενο ειδοποίησης Telegram (Θρύλος Alert)"
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -20,6 +24,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TEST: ${{ github.event.inputs.test }}
+          MSG: ${{ github.event.inputs.msg }}
         run: |
           TELEGRAM_BOT_TOKEN=$(printf %s "$TELEGRAM_BOT_TOKEN" | tr -d ' \r\n')
           echo "token: ${#TELEGRAM_BOT_TOKEN} χαρακτήρες"
@@ -30,7 +35,10 @@ jobs:
             export TELEGRAM_CHAT_ID
           fi
           export TELEGRAM_BOT_TOKEN
-          if [ -n "$TEST" ]; then
+          if [ -n "$MSG" ]; then
+            if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "ΛΕΙΠΟΥΝ τα μυστικά Telegram"; exit 1; fi
+            curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${MSG}" --data-urlencode "disable_web_page_preview=true" | head -c 200
+          elif [ -n "$TEST" ]; then
             if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "ΛΕΙΠΟΥΝ τα μυστικά Telegram"; exit 1; fi
             curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=✅ Θρύλος Daily: δοκιμή ειδοποίησης" | head -c 200
           else
