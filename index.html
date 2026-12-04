@@ -1767,26 +1767,21 @@ function renderArchive(box){const inp=el("input","srch");inp.type="search";inp.p
     if(!n)out.append(el("div","none",editions.length?"Δεν βρέθηκε τίποτα.":"Το αρχείο γεμίζει κάθε πρωί."))};
   inp.addEventListener("input",()=>{aq=inp.value;draw()});draw()}
 function renderBet(){const box=$("#bet");box.replaceChildren();const d=X.betting;
-  if(!d){box.append(emptyBox(["Οι εκτιμήσεις συμπληρώνονται","Για κάθε επόμενο αγώνα: αποδόσεις, επιλογές και bet builder."]));return}
-  const h=d.history||[];const done=h.filter(x=>x.res==="W"||x.res==="L");const w=done.filter(x=>x.res==="W").length;
-  if(h.length){const r=el("section","rec");const t=el("div","rec-top");t.append(el("b",null,done.length?Math.round(w/done.length*100)+"%":"—"),el("span",null,done.length?w+" από "+done.length+" προγνωστικά βγήκαν":"Τα πρώτα προγνωστικά περιμένουν αγώνα"));
-    r.append(el("div","sec-h")); r.firstChild.append(el("h2",null,"Πόσο βγαίνουν οι εκτιμήσεις"));r.append(t);
-    const dots=el("div","rec-dots");h.slice(-14).forEach(x=>{const i=el("i",x.res,{W:"✓",L:"✗",V:"–",P:"…"}[x.res]||"…");i.title=[x.match,x.pick].filter(Boolean).join(" · ");dots.append(i)});r.append(dots);
-    if(d.recordNote)r.append(el("p","foot",d.recordNote));box.append(r)}
-  const t0=todayStr();const ms=(d.matches||[]).filter(m=>m.d>=t0&&(bfilter==="all"||SP(m.sport)===SP(bfilter))).sort((a,b)=>(a.d+(a.t||"")).localeCompare(b.d+(b.t||"")));
-  if(!ms.length)box.append(el("div","none","Δεν υπάρχουν εκτιμήσεις για αυτό το τμήμα ακόμα."));
+  const t0=todayStr();const ms=((d&&d.matches)||[]).filter(m=>m.d>=t0&&(bfilter==="all"||SP(m.sport)===SP(bfilter))).sort((a,b)=>(a.d+(a.t||"")).localeCompare(b.d+(b.t||"")));
+  if(!ms.length){box.append(emptyBox(["Οι αποδόσεις συμπληρώνονται","Για κάθε επόμενο αγώνα: οι αποδόσεις των στοιχηματικών και πώς κινούνται μέχρι την έναρξη."]));
+    if(d&&d.updatedAt)box.append(el("p","foot","Ενημερώθηκε "+updTxt(d.updatedAt)));return}
+  const fmt=v=>typeof v==="number"?v.toFixed(2):String(v);
   ms.forEach(m=>{const c=el("section","bm");const hd=el("div","bm-h");const dt=new Date(m.d+"T12:00:00");
-    const sm=el("small",null,[WD[dt.getDay()]+" "+dt.getDate()+"/"+(dt.getMonth()+1),m.t,m.comp,m.tv].filter(Boolean).join(" · "));const tr=el("div");tr.style.cssText="display:flex;align-items:center;gap:10px";tr.append(ic(m.sport,m.comp),el("b",null,m.match));hd.append(tr,sm);c.append(hd);
-    if(m.odds&&(m.odds.items||[]).length){const o=el("div","odds");m.odds.items.forEach(x=>{const q=el("div");q.append(el("small",null,x.l),el("b",null,typeof x.v==="number"?x.v.toFixed(2):String(x.v)));o.append(q)});c.append(o);
-      c.append(el("div","odds-n",["Πηγή: "+(m.odds.src||"—"),m.odds.asOf?"("+m.odds.asOf+")":"","· οι αποδόσεις αλλάζουν, έλεγξε στο site"].join(" ")))}
-    else c.append(el("div","odds-n","Αποδόσεις: "+(m.oddsNote||"δεν βρέθηκαν δημόσια, δες Stoiximan / Novibet.")));
-    const det=el("div","bm-det");det.hidden=true;
-    (m.markets||[]).forEach(k=>{const r=el("div","mk");const t=el("div","mk-t");const cf=CONF[k.conf]||CONF.med;const sp2=el("span","st "+cf[1],cf[0]);sp2.title="Εμπιστοσύνη στην εκτίμηση";t.append(el("b",null,k.market+": "+k.pick),sp2);r.append(t);if(k.why)r.append(el("p",null,k.why));det.append(r)});
-    if(m.builder&&(m.builder.legs||[]).length){const b=el("div","bld");b.append(el("h5",null,"Πρόταση bet builder"));const ul=el("ul");m.builder.legs.forEach(x=>ul.append(el("li",null,x)));b.append(ul);if(m.builder.why)b.append(el("p",null,m.builder.why));det.append(b)}
-    if(m.risk)det.append(el("div","risk","⚠ "+m.risk));
-    if(det.childNodes.length){const n=(m.markets||[]).length;const tg=el("button","bm-tg","Δες εκτιμήσεις"+(n?" ("+n+")":"")+" ▾");tg.type="button";tg.setAttribute("aria-expanded","false");tg.onclick=()=>{det.hidden=!det.hidden;tg.setAttribute("aria-expanded",det.hidden?"false":"true");tg.textContent=det.hidden?"Δες εκτιμήσεις"+(n?" ("+n+")":"")+" ▾":"Κλείσιμο ▴"};c.append(tg,det)}
-    box.append(c)});
-  const sl=el("div","slip-f");sl.style.borderRadius="14px";sl.textContent="Ενδεικτικές εκτιμήσεις από δημόσια στοιχεία, όχι σίγουρες επιλογές. Η ένδειξη δίπλα σε κάθε αγορά (Υψηλή, Μέτρια, Χαμηλή) δείχνει πόσο εμπιστεύομαι την εκτίμηση. Παίξε μόνο ό,τι αντέχεις να χάσεις.";box.append(sl);
+    const tt=el("div");tt.append(el("b",null,m.match||""),el("small",null,[WD[dt.getDay()]+" "+dt.getDate()+"/"+(dt.getMonth()+1),m.t,m.comp,m.tv].filter(Boolean).join(" · ")));hd.append(tt);c.append(hd);
+    const books=(m.odds&&Array.isArray(m.odds.books)&&m.odds.books.length)?m.odds.books:(m.odds&&(m.odds.items||[]).length?[{b:m.odds.src||"",asOf:m.odds.asOf,items:m.odds.items}]:[]);
+    if(!books.length){c.append(el("div","odds-n","Αποδόσεις: "+(m.oddsNote||"δεν βρέθηκαν ακόμα· δες Stoiximan / Novibet.")));box.append(c);return}
+    books.forEach(bk=>{if(bk.b){const h=el("div","odds-n");h.style.cssText="font-weight:700;color:var(--ink);padding-top:10px";h.textContent=bk.b+(bk.asOf?" · "+bk.asOf:"");c.append(h)}
+      const o=el("div","odds");(bk.items||[]).forEach(x=>{const q=el("div");q.append(el("small",null,x.l),el("b",null,fmt(x.v)));
+        const op=x.open!=null?x.open:(Array.isArray(x.hist)&&x.hist.length?x.hist[0][1]:null);
+        if(typeof op==="number"&&typeof x.v==="number"&&Math.abs(op-x.v)>=0.005){const up=x.v>op;const mv=el("small",null,(up?"▲ ":"▼ ")+fmt(op)+" → "+fmt(x.v));mv.style.cssText="font-weight:700;color:"+(up?"var(--ok,#1b7f3b)":"var(--warn,#80520B)");mv.setAttribute("aria-label",(up?"ανεβαίνει":"πέφτει")+" από "+fmt(op)+" σε "+fmt(x.v));q.append(mv)}
+        else if(typeof op==="number")q.append(el("small",null,"= αμετάβλητη"));
+        o.append(q)});c.append(o)});
+    c.append(el("div","odds-n","Οι αποδόσεις αλλάζουν συνεχώς· επιβεβαίωσέ τες στη στοιχηματική πριν παίξεις."));box.append(c)});
   const ch=chipsOf(d.sources);if(ch)box.append(ch);if(d.updatedAt)box.append(el("p","foot","Ενημερώθηκε "+updTxt(d.updatedAt)))}
 
 /* ---- live chat (Supabase REST) ---- */
@@ -1938,7 +1933,7 @@ function render(){
   $("#headline").hidden=false;if(view!=="chat"){clearInterval(chatTimer);document.querySelectorAll(".composer").forEach(x=>x.remove())}
   if(view==="chat"){$("#next").hidden=true;$("#headline").textContent="Live chat για τους φίλους του Θρύλου";$("#tabs").replaceChildren();if(!chatBuilt)renderChat();return}
   if(view==="live"){$("#next").hidden=true;$("#headline").textContent="Live score";$("#tabs").replaceChildren();renderLive();return}
-  if(view==="bet"){$("#next").hidden=true;$("#headline").textContent="Στοίχημα · εκτιμήσεις επόμενων αγώνων";renderTabs();renderBet();return}
+  if(view==="bet"){$("#next").hidden=true;$("#headline").textContent="Στοίχημα · αποδόσεις επόμενων αγώνων";renderTabs();renderBet();return}
   if(view==="more"&&mmenu){$("#next").hidden=true;$("#headline").textContent="Όλες οι υπόλοιπες ενότητες";$("#tabs").replaceChildren();renderMoreMenu();return}
   if(view==="more"){$("#next").hidden=true;$("#headline").textContent=MHEAD[mtab]||"Βαθμολογίες, στατιστικά, τιμωρίες και αρχείο";renderTabs();renderMore();const bk=el("button","mm-back","‹ Κι άλλα");bk.type="button";bk.onclick=()=>{mmenu=true;render();window.scrollTo({top:0})};$("#more").prepend(bk);return}
   if(view==="vs"){$("#next").hidden=true;$("#headline").textContent="Σύγκριση με τους επόμενους αντιπάλους";renderTabs();renderVs();return}
