@@ -21,10 +21,15 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TEST: ${{ github.event.inputs.test }}
         run: |
+          TELEGRAM_BOT_TOKEN=$(printf %s "$TELEGRAM_BOT_TOKEN" | tr -d ' \r\n')
+          echo "token: ${#TELEGRAM_BOT_TOKEN} χαρακτήρες"
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -z "$TELEGRAM_CHAT_ID" ]; then
-            TELEGRAM_CHAT_ID=$(curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates" | python3 -c "import sys,json; r=json.load(sys.stdin).get('result',[]); print(r[-1]['message']['chat']['id'] if r else '')")
+            curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates" > /tmp/upd.json || true
+            python3 -c "import json;d=json.load(open('/tmp/upd.json'));print('telegram ok=',d.get('ok'),d.get('description',''))" || true
+            TELEGRAM_CHAT_ID=$(python3 -c "import json;r=json.load(open('/tmp/upd.json')).get('result',[]);print(r[-1]['message']['chat']['id'] if r else '')" 2>/dev/null || true)
             export TELEGRAM_CHAT_ID
           fi
+          export TELEGRAM_BOT_TOKEN
           if [ -n "$TEST" ]; then
             if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "ΛΕΙΠΟΥΝ τα μυστικά Telegram"; exit 1; fi
             curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=✅ Θρύλος Daily: δοκιμή ειδοποίησης" | head -c 200
