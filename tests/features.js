@@ -116,7 +116,7 @@ for(const [w,h] of SIZES){console.log('== features '+w+'px');
   const x=m.filter(q=>!q.score&&q.d>=t&&/^Βόλεϊ γυναικών/.test(q.comp)).sort((a,b)=>(a.d+(a.t||'')).localeCompare(b.d+(b.t||'')))[0];return x?x.opp:null});
  const vw=await p.evaluate(()=>document.querySelector('#more .tm-card[data-team="volleyball-w"]').textContent);
  const nn=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();ok(exp&&nn(vw).includes(nn(exp)),'L14 «επόμενος αγώνας» Βόλεϊ γυναικών = από το ημερολόγιο ('+exp+')');
- ok(await cnt('#more #tm-unconfirmed .lc-row')>=1,'L15 καταγραφή αγώνων με μη επιβεβαιωμένη ομάδα (ορατή, όχι κρυμμένη)');
+ {const nu=await p.evaluate(()=>allItems().filter(x=>!x.team).length);ok(await cnt('#more #tm-unconfirmed .lc-row')===nu,'L15 καταγραφή αγώνων με μη επιβεβαιωμένη ομάδα (ορατή, όχι κρυμμένη): '+nu)}
  await p.locator('#more .tm-card[data-team="polo-m"] .qk-b[data-focus=results]').click();await p.waitForTimeout(500);
  ok(await cnt('#more #tm-results')===1&&await cnt('#more .lc-row:not([data-team="polo-m"])')===0,'L16 «Αποτελέσματα» από τον Ερασιτέχνη ανοίγει την ομάδα, μόνο με δικούς της αγώνες');
  // φύλο στο Live και στο Ημερολόγιο
@@ -139,7 +139,7 @@ for(const [w,h] of SIZES){console.log('== features '+w+'px');
  // N. Έλεγχος αξιοπιστίας Βήματος Α: αμφιβολίες, αποκλειστικότητα δεδομένων, φίλτρα, διπλοεγγραφές
  await go('more');await p.click('.mm-i[data-go="amateur"]');await p.waitForTimeout(500);
  const U=await p.evaluate(()=>allItems().filter(x=>!x.team).map(x=>({d:x.d,opp:x.opp,src:x.src,sc:!!(x.m&&x.m.score)})));
- ok(U.length>=1,'N1 υπάρχουν αγώνες αμφιβολίας για έλεγχο ('+U.length+')');
+ console.log('  N1 αγώνες αμφιβολίας για έλεγχο: '+U.length+(U.length?'':' (όλοι ταξινομημένοι σε ομάδα)'));
  ok(await cnt('#more #tm-unconfirmed .lc-row')===U.length,'N2 όλοι οι αγώνες αμφιβολίας εμφανίζονται στον Ερασιτέχνη ('+U.length+')');
  ok(await p.evaluate(()=>[...document.querySelectorAll('#tm-unconfirmed .lc-row')].every(r=>/δεν εχει επιβεβαιωθει η ομαδα/.test(r.innerText.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()))),'N3 κάθε αγώνας αμφιβολίας φέρει «Δεν έχει επιβεβαιωθεί η ομάδα»');
  ok(await cnt('#more #tm-unconfirmed [data-team]')===0,'N4 κανένας αγώνας αμφιβολίας δεν αποδίδεται σε ομάδα (data-team)');

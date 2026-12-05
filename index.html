@@ -1311,8 +1311,8 @@ function classifyText(sport,text){
   const n=nrm(text),w=/γυναικ/.test(n),m=/ανδρ/.test(n);
   if(w&&m)return {id:null,why:"αναφέρονται και «ανδρών» και «γυναικών»"};
   let disc=sport==="football"||sport==="basketball"||sport==="polo"?sport:null;
-  const pre=/^\s*(βολει|volley|μπασκετ|πολο|waterpolo|χαντμπολ|handball)/.exec(n);
-  if(pre){const d={"βολει":"volleyball",volley:"volleyball","μπασκετ":"basketball","πολο":"polo",waterpolo:"polo","χαντμπολ":"handball",handball:"handball"}[pre[1]];
+  const pre=/^\s*(βολει|volley|μπασκετ|πολο|waterpolo|χαντμπολ|handball|ποδοσφαιρο)/.exec(n);
+  if(pre){const d={"βολει":"volleyball",volley:"volleyball","μπασκετ":"basketball","πολο":"polo",waterpolo:"polo","χαντμπολ":"handball",handball:"handball","ποδοσφαιρο":"football"}[pre[1]];
     if(disc&&disc!==d)return {id:null,why:"το άθλημα δεν ταιριάζει με τον τίτλο διοργάνωσης"};disc=d}
   if(!disc)return {id:null,why:"άγνωστο άθλημα"};
   if(w)return {id:disc+"-w",rule:"ρητό «γυναικών»"};
