@@ -17,9 +17,10 @@ def kick(m):
     t = m.get("t") or ""
     if re.match(r"^\d{1,2}:\d{2}$", t):
         h, mi = map(int, t.split(":")); return now.replace(hour=h, minute=mi, second=0, microsecond=0)
+def in_window(k): return -75*60 <= (now - k).total_seconds() <= 4*3600 + 1800
 def window(m):
     k = kick(m)
-    return k is None or -75*60 <= (now - k).total_seconds() <= 4*3600 + 1800
+    return k is None or in_window(k)
 todo = [m for m in season if m.get("d") == today and window(m)]
 diag = []
 if not todo:
@@ -113,7 +114,7 @@ def apis_fallback(m):
     except Exception as e:
         diag.append({"apisports": str(e)[:60]})
     return None
-out = []
+out = []; active = False
 for m in todo:
     ws = want_sports(m); k = kick(m); best = None
     for g in games:
@@ -125,10 +126,16 @@ for m in todo:
         gap = abs((st - k).total_seconds()) if k else 0
         if gap <= 2400 and (best is None or gap < best[0]): best = (gap, g)
     if not best:
-        diag.append({"match": m["opp"], "found": False}); fb = apis_fallback(m)
+        diag.append({"match": m["opp"], "found": False})
+        if k is None: continue  # χωρίς ώρα και χωρίς αγώνα στην πηγή: δεν κρατάει τον βρόχο ζωντανό
+        active = True; fb = apis_fallback(m)
         if fb: out.append(fb)
         continue
     g = best[1]
+    if k is None:  # χωρίς ώρα στο ημερολόγιο: παίρνουμε την ώρα έναρξης από την πηγή
+        if not in_window(datetime.datetime.fromisoformat(g["startTime"])):
+            diag.append({"match": m["opp"], "outside": g.get("startTime")}); continue
+    active = True
     if g["statusGroup"] not in (3, 4):
         diag.append({"match": m["opp"], "status": g.get("statusText")}); fb = apis_fallback(m)
         if fb: out.append(fb)
@@ -150,6 +157,8 @@ for m in todo:
     status = "ft" if g["statusGroup"] == 4 else ("ht" if re.search(r"half\s*time", g.get("statusText", ""), re.I) else "live")
     out.append({"d": m["d"], "opp": m["opp"], "sport": m["sport"], "comp": m.get("comp", ""), "kickoff": m.get("t", ""), "home": m.get("home") is not False, "tv": m.get("tv", ""),
                 "olyScore": o, "oppScore": p, "status": status, "clock": clock_of(g, m), "periods": per, "src": "365scores"})
+if not active and not out:
+    print("κανένας αγώνας σε εξέλιξη ή κοντά στην έναρξη", json.dumps(diag, ensure_ascii=False)); sys.exit(3)
 doc = {"updatedAt": datetime.datetime.now(ATH).isoformat(timespec="seconds"), "matches": out, "diag": diag}
 json.dump(doc, open(sys.argv[1], "w", encoding="utf8"), ensure_ascii=False)
 print(json.dumps({"matches": [(x["opp"], x["status"], x["olyScore"], x["oppScore"], x["clock"], x["periods"]) for x in out], "diag": diag}, ensure_ascii=False))
