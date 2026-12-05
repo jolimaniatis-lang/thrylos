@@ -19,9 +19,9 @@ for(const [w,h] of SIZES){console.log('== '+w+'px');const ctx=await b.newContext
  for(const g of MENU_VIEWS){await p.click('.bar button[data-v="more"]');await p.waitForTimeout(300);ok(await p.evaluate(()=>!document.getElementById('more').hidden&&!!document.querySelector('.mm-i')),'το μενού δεν άνοιξε');
   await p.click('.mm-i[data-go="'+g+'"]');await p.waitForTimeout(500);const st=await p.evaluate(v=>{const e=document.getElementById(v);return !!e&&!e.hidden&&e.innerText.trim().length},g);ok(st>0,'μενού→'+g+' άδεια/κρυμμένη');
   ok(await p.evaluate(()=>document.querySelector('.bar button[data-v="more"]').getAttribute('aria-current')==='page'),'το «Κι άλλα» δεν είναι ενεργό στο '+g);await ovf('menu→'+g)}
- for(const k of MT){await p.click('.bar button[data-v="more"]');await p.waitForTimeout(250);ok(await p.locator('.mm-i').count()===14,'το μενού πρέπει να έχει 14 ενότητες');
+ for(const k of MT){await p.click('.bar button[data-v="more"]');await p.waitForTimeout(250);ok(await p.locator('.mm-i').count()===16,'το μενού πρέπει να έχει 16 ενότητες');
   await p.click('.mm-i[data-go="'+k+'"]');await p.waitForTimeout(350);ok(await p.evaluate(()=>!document.getElementById('more').hidden&&!!document.querySelector('.mm-back')),'περιεχόμενο '+k+' / κουμπί πίσω');ok(await p.evaluate(()=>document.getElementById('more').innerText.length>20),'άδειο '+k);ok(await p.evaluate(k=>localStorage.getItem('thr_m')===k,k),'thr_m '+k);await ovf('more '+k)}
- await p.click('.mm-back');await p.waitForTimeout(250);ok(await p.locator('.mm-i').count()===14,'το «‹ Κι άλλα» δεν επέστρεψε στο μενού');
+ await p.click('.mm-back');await p.waitForTimeout(250);ok(await p.locator('.mm-i').count()===16,'το «‹ Κι άλλα» δεν επέστρεψε στο μενού');
  // roster + player sheet
  await p.click('.bar button[data-v="roster"]');await p.waitForTimeout(400);const pl=p.locator('#roster .pl').first();
  if(await pl.count()){await pl.click();await p.waitForTimeout(300);ok(await p.locator('.sheet').count()===1,'φύλλο παίκτη');await ovf('player sheet');await p.keyboard.press('Escape');ok(await p.locator('.sheet').count()===0,'το φύλλο δεν έκλεισε')}else ok(false,'ρόστερ χωρίς παίκτες');
@@ -60,7 +60,7 @@ const AUDIT=()=>{
    const r=e.getBoundingClientRect();if(Math.min(r.width,r.height)<40&&!seen.has('t'+e.className)){seen.add('t'+e.className);out.tap.push([Math.round(r.width)+'x'+Math.round(r.height),(e.className||tag)+'',(e.innerText||'').slice(0,14)])}}
   if(tag==='IMG'&&!e.hasAttribute('alt'))out.imgs.push(e.src.slice(-30));
   const cur=getComputedStyle(e).cursor==='pointer';const focusable=e.tabIndex>=0||['BUTTON','A','INPUT','SELECT','TEXTAREA','LABEL','SUMMARY'].includes(tag);
-  if(cur&&!focusable&&!e.closest('button,a,label,[role=button]')&&!seen.has('c'+e.className)){seen.add('c'+e.className);out.clickdiv.push((e.className||tag)+'|'+(e.innerText||'').slice(0,20))}
+  if(cur&&!focusable&&!e.closest('button,a,label,[role=button]')&&!e.closest('.gm')?.querySelector('[role=button][tabindex="0"]')&&!seen.has('c'+e.className)){seen.add('c'+e.className);out.clickdiv.push((e.className||tag)+'|'+(e.innerText||'').slice(0,20))}
  });
  return out};
 // accessibility checks (Phase 3)
@@ -76,8 +76,8 @@ const AUDIT=()=>{
  await p.goto('http://localhost:'+port+'/');await p.waitForTimeout(1200);
  ok(await p.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('.hero')).animationDuration)<0.01),'reduced-motion: το animation του hero δεν σταμάτησε');
  // keyboard: games row + sources toggle
- await p.evaluate(()=>setView('games'));await p.waitForTimeout(500);await p.focus('.gm');await p.keyboard.press('Enter');ok(await p.evaluate(()=>document.querySelector('.gm').getAttribute('aria-expanded')==='true'),'games row: Enter δεν άνοιξε');
- await p.keyboard.press('Space');ok(await p.evaluate(()=>document.querySelector('.gm').getAttribute('aria-expanded')==='false'),'games row: Space δεν έκλεισε');
+ await p.evaluate(()=>setView('games'));await p.waitForTimeout(500);await p.focus('.gmid');await p.keyboard.press('Enter');ok(await p.evaluate(()=>document.querySelector('.gmid').getAttribute('aria-expanded')==='true'),'games row: Enter δεν άνοιξε');
+ await p.keyboard.press('Space');ok(await p.evaluate(()=>document.querySelector('.gmid').getAttribute('aria-expanded')==='false'),'games row: Space δεν έκλεισε');
  await p.evaluate(()=>setView('news'));await p.waitForTimeout(500);
  if(await p.locator('.sec-h[role="button"]').count()){await p.focus('.sec-h[role="button"]');await p.keyboard.press('Enter');ok(await p.evaluate(()=>document.querySelector('.sec-h[role="button"]').getAttribute('aria-expanded')==='true'),'πηγές: Enter δεν άνοιξε')}
  // focus visible on header button (white ring on red) and on bar button

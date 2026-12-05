@@ -44,16 +44,16 @@ for(const [w,h] of SIZES){console.log('== features '+w+'px');
  // I. Φάση 1: αρχική portal
  await go('news');await p.waitForTimeout(600);
  ok(await cnt('#app .lead .lead-t')===1,'I1 κεντρική είδηση');
- ok(await cnt('#app .rs')>=3,'I2 πρόσφατα αποτελέσματα (κάρτες)');
- ok(await p.evaluate(()=>[...document.querySelectorAll('#app .rs')].every(c=>/\d/.test(c.innerText))),'I3 κάθε αποτέλεσμα έχει σκορ');
- ok(await cnt('#app .amx')===1,'I4 ενότητα Ερασιτέχνης');
- ok(await cnt('#app .qk-b')>=6,'I5 γρήγορη πρόσβαση');
+ // από 2026-12-03 (4068bfc) τα Νέα δεν επαναλαμβάνουν αποτελέσματα, Ερασιτέχνη και γρήγορη πρόσβαση: ζουν στις δικές τους καρτέλες
+ ok(await cnt('#app .rs')===0,'I2 τα Νέα χωρίς διπλά αποτελέσματα');
+ ok(await cnt('#app .amx')===0,'I4 τα Νέα χωρίς διπλή ενότητα Ερασιτέχνης');
+ ok(await cnt('#app .qk-b')===0,'I5 τα Νέα χωρίς διπλή γρήγορη πρόσβαση');
  await p.locator('#tabs button',{hasText:'Μπάσκετ'}).first().click();await p.waitForTimeout(300);
  ok(await cnt('#app .lead')===0&&await cnt('#app .amx')===0,'I6 με φίλτρο αθλήματος δεν εμφανίζονται τα τμήματα της αρχικής');
  await p.locator('#tabs button',{hasText:'Όλα'}).first().click();await p.waitForTimeout(300);
  if(process.env.SHOTS){await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:process.env.SHOTS+'/home-'+w+'.png',fullPage:true})}
- await p.locator('#app .qk-b',{hasText:'Βαθμολογίες'}).click();await p.waitForTimeout(400);
- ok(await cnt('#more .tbl')>=1,'I7 σύνδεσμος «Βαθμολογίες» ανοίγει πίνακες');
+ await go('more');await p.locator('.mm-i',{hasText:'Βαθμολογίες'}).first().click();await p.waitForTimeout(400);
+ ok(await cnt('#more .tbl')>=1,'I7 το μενού «Βαθμολογίες» ανοίγει πίνακες');
  await go('news');
 
  // C. Αγώνες
@@ -67,36 +67,23 @@ for(const [w,h] of SIZES){console.log('== features '+w+'px');
  // J. Φάση 2: Live Center
  await go('live');await p.waitForTimeout(500);
  ok(await cnt('#live .lc-bar')===1&&/ενημ[εέ]ρ[ωώ]/i.test(await txt('#live .lc-bar')),'J1 μπάρα τελευταίας ενημέρωσης');
- ok(await cnt('#live .lc-filters [role=group]')===4,'J2 τέσσερις ομάδες φίλτρων (κατάσταση, άθλημα, ομάδα ανδρών/γυναικών, διοργάνωση)');
- const nRows=()=>cnt('#live .lc-row');const allRows=await nRows();ok(allRows>=5,'J3 κάρτες αγώνων στη λίστα ('+allRows+')');
- await p.locator('#live [data-f=status] button',{hasText:'Προσεχείς'}).click();await p.waitForTimeout(200);
- ok(await nRows()>0&&await cnt('#live .lc-row:not([data-b=next])')===0,'J4 φίλτρο Προσεχείς δείχνει μόνο προσεχείς');
- await p.locator('#live [data-f=sport] button',{hasText:'Μπάσκετ'}).click();await p.waitForTimeout(200);
- ok(await cnt('#live .lc-g')===1&&await cnt('#live .lc-row:not([data-b=next])')===0,'J5 συνδυασμός Προσεχείς+Μπάσκετ');
- const comps=await p.locator('#live [data-f=comp] button').count();ok(comps>=2,'J6 φίλτρο διοργάνωσης ('+comps+' επιλογές)');
- const before=await nRows();await p.locator('#live [data-f=comp] button').nth(1).click();await p.waitForTimeout(200);
- ok(await nRows()>0&&await nRows()<=before,'J7 φίλτρο διοργάνωσης περιορίζει τη λίστα');
- await p.locator('#live [data-f=status] button',{hasText:'Live'}).click();await p.waitForTimeout(200);
- ok(await cnt('#live .none')===1||await cnt('#live .lc-g')>=0,'J8 χωρίς αποτέλεσμα: μήνυμα/κενή κατάσταση');
- if(await cnt('#live .none')===1){await p.locator('#live .moreb',{hasText:'Καθαρισμός'}).click();await p.waitForTimeout(200);ok(await nRows()>=5,'J9 καθαρισμός φίλτρων')}
+ // από 2026-12-03 (4068bfc) το Live δείχνει μόνο τους σημερινούς αγώνες, χωρίς φίλτρα (το ημερολόγιο ζει στους Αγώνες)
+ ok(await cnt('#live .lc-filters [role=group]')===0,'J2 το Live δεν έχει πια φίλτρα (μόνο σήμερα)');
+ const nRows=()=>cnt('#live .lc-row');const allRows=await nRows();ok(allRows>0||await cnt('#live .none')===1,'J3 σημερινοί αγώνες ή καθαρή κενή κατάσταση ('+allRows+')');
  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'J10 χωρίς οριζόντιο overflow στο Live');
  ok((await txt('#live')).includes('Powered by SportScore'),'J11 Powered by SportScore στο Live');
  await p.reload();await p.waitForTimeout(1000);
- // K. Match Center
+ // K. Match Center (από τους σημερινούς αγώνες του Live· αν δεν υπάρχει προσεχής σήμερα, ο έλεγχος παραλείπεται)
  await go('live');await p.waitForTimeout(400);
- await p.locator('#live [data-f=status] button',{hasText:'Προσεχείς'}).click();await p.waitForTimeout(200);
- await p.locator('#live .lc-row').first().click();await p.waitForTimeout(300);
+ if(await cnt('#live .lc-row[data-b=next]')){
+ await p.locator('#live .lc-row[data-b=next]').first().click();await p.waitForTimeout(300);
  ok(await cnt('.sheet .mc-hero')===1,'K1 ανοίγει Match Center για προσεχή αγώνα');
  ok((await txt('.sheet .mc-sc')).trim()==='vs','K2 προσεχής αγώνας: «vs», όχι σκορ');
  ok(await cnt('.sheet .facts > div')>=3,'K3 στοιχεία αγώνα (διοργάνωση, ημερομηνία, ώρα…)');
  ok(await cnt('.sheet .lu,.sheet .ev,.sheet .cmp')===0&&(await txt('.sheet')).includes('Δεν υπάρχουν αναλυτικά στοιχεία'),'K4 χωρίς δεδομένα πηγής: κενή κατάσταση, κανένα ψεύτικο στοιχείο');
  ok(await cnt('.sheet .mc-nav .qk-b')>=2,'K5 σύνδεσμοι προς βαθμολογία/πρόγραμμα');
  await p.keyboard.press('Escape');await p.waitForTimeout(250);ok(await cnt('.sheet')===0,'K6 κλείσιμο με Esc');
- await p.locator('#live [data-f=status] button',{hasText:'Ολοκληρωμένοι'}).click();await p.waitForTimeout(200);
- await p.locator('#live .lc-row').first().click();await p.waitForTimeout(300);
- {const sc=await txt('.sheet .mc-sc');ok(/\d\s*–\s*\d/.test(sc)||(sc.trim()==='vs'&&!(await txt('.sheet .mc-top')).includes('ΤΕΛΙΚΟ')),'K7 ολοκληρωμένος αγώνας: σκορ, ή «vs» χωρίς ένδειξη ΤΕΛΙΚΟ όταν δεν έχει καταχωριστεί σκορ')}
- await p.locator('.sheet .mc-nav .qk-b',{hasText:'Βαθμολογία'}).click();await p.waitForTimeout(400);
- ok(await cnt('.sheet')===0&&await cnt('#more .tbl')>=1,'K8 «Βαθμολογία διοργάνωσης» ανοίγει τους πίνακες');
+ } else console.log('  SKIP K: κανένας προσεχής αγώνας σήμερα');
  // L. Φάση 3Α: ομάδες, Ερασιτέχνης, φύλο
  await go('more');await p.click('.mm-i[data-go="teams"]');await p.waitForTimeout(500);
  const NAMES=['Ποδόσφαιρο ανδρών','Ποδόσφαιρο γυναικών','Μπάσκετ ανδρών','Μπάσκετ γυναικών','Βόλεϊ ανδρών','Βόλεϊ γυναικών','Πόλο ανδρών','Πόλο γυναικών','Χάντμπολ ανδρών','Χάντμπολ γυναικών'];
@@ -133,18 +120,20 @@ for(const [w,h] of SIZES){console.log('== features '+w+'px');
  await p.locator('#more .tm-card[data-team="polo-m"] .qk-b[data-focus=results]').click();await p.waitForTimeout(500);
  ok(await cnt('#more #tm-results')===1&&await cnt('#more .lc-row:not([data-team="polo-m"])')===0,'L16 «Αποτελέσματα» από τον Ερασιτέχνη ανοίγει την ομάδα, μόνο με δικούς της αγώνες');
  // φύλο στο Live και στο Ημερολόγιο
+ if(await cnt('#live [data-f=gender]')){ // τα φίλτρα του Live αφαιρέθηκαν στις 2026-12-03 (4068bfc): ο έλεγχος τρέχει μόνο αν επιστρέψουν
  await go('live');await p.waitForTimeout(400);
  for(const [lab,sfx,k] of [['Γυναικών','-w','w'],['Ανδρών','-m','m']]){await p.locator('#live [data-f=gender] button[data-k='+k+']').click();await p.waitForTimeout(250);
   const rows=await p.locator('#live .lc-row').evaluateAll(r=>r.map(x=>x.dataset.team||''));
   ok(rows.length>0&&rows.every(t=>t.endsWith(sfx)),'L17 φίλτρο «'+lab+'» στο Live: '+rows.length+' αγώνες, όλοι '+sfx)}
  await p.locator('#live [data-f=gender] button[data-k=all]').click();await p.waitForTimeout(200);
+ } else console.log('  SKIP L17: το Live δεν έχει φίλτρα (μόνο σήμερα)');
  await go('games');await p.waitForTimeout(300);
  ok(await cnt('#games .gg button')===3,'L18 φίλτρο ανδρών/γυναικών στο Ημερολόγιο');
  const gAll=await cnt('#games .gm');await p.locator('#games .gg button[data-gg=w]').click();await p.waitForTimeout(250);const gW=await cnt('#games .gm');
  ok(gW<gAll||gAll===0,'L19 το φίλτρο «Γυναικών» περιορίζει τα αγώνες ('+gAll+' → '+gW+')');
  await p.locator('#games .gg button[data-gg=all]').click();await p.waitForTimeout(200);
  // αρχική
- await go('news');await p.locator('#app .qk-b',{hasText:'Οι 10 ομάδες'}).click();await p.waitForTimeout(400);ok(await cnt('#more .tm-card')===10,'L20 σύνδεσμος «Οι 10 ομάδες» από την αρχική');
+ await go('more');await p.locator('.mm-i',{hasText:'Ομάδες'}).first().click();await p.waitForTimeout(400);ok(await cnt('#more .tm-card')===10,'L20 το μενού «Ομάδες» δείχνει τις 10 ομάδες');
  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'L21 χωρίς οριζόντιο overflow στις σελίδες ομάδων');
  await go('news');
  // N. Έλεγχος αξιοπιστίας Βήματος Α: αμφιβολίες, αποκλειστικότητα δεδομένων, φίλτρα, διπλοεγγραφές
@@ -183,6 +172,7 @@ for(const [w,h] of SIZES){console.log('== features '+w+'px');
    return {foreign:rows.filter(x=>x.dataset.team!==id).length,wrongT,rosOk:!rosBtn||(ro&&ro.sport===t.roster),rosNone:!t.roster&&rosBtn,sportsOk:rows.every(x=>x.dataset.sport===lcNorm({sport:t.sport}))}},id);
   ok(r.foreign===0&&r.wrongT.length===0&&r.rosOk&&!r.rosNone,'N10 '+id+': αποκλειστικά δικοί της αγώνες/πίνακες/ρόστερ'+(r.wrongT.length?' ΛΑΘΟΣ ΠΙΝΑΚΑΣ '+r.wrongT:''))}
  // συνεργασία φίλτρων στο Live: φύλο × άθλημα × κατάσταση (+ διοργάνωση)
+ if(await cnt('#live [data-f=gender]')){ // τα φίλτρα του Live αφαιρέθηκαν στις 2026-12-03 (4068bfc): ο έλεγχος τρέχει μόνο αν επιστρέψουν
  await go('live');await p.waitForTimeout(300);let bad=[];let combos=0;
  for(const g of ['all','m','w'])for(const sp of ['all','football','basketball','amateur'])for(const st of ['all','live','next','done']){
   await p.locator('#live [data-f=gender] button[data-k='+g+']').click();await p.locator('#live [data-f=sport] button[data-k='+sp+']').click();await p.locator('#live [data-f=status] button[data-k='+st+']').click();await p.waitForTimeout(60);combos++;
@@ -198,6 +188,7 @@ for(const [w,h] of SIZES){console.log('== features '+w+'px');
   cbad+=await p.evaluate(k=>[...document.querySelectorAll('#live .lc-row')].filter(x=>x.dataset.comp!==k).length,k)}
  ok(cc>=3&&cbad===0,'N12 φίλτρο διοργάνωσης μέσα στον Ερασιτέχνη: '+(cc-1)+' διοργανώσεις, μόνο αντίστοιχοι αγώνες');
  await p.locator('#live [data-f=comp] button').first().click();await p.locator('#live [data-f=sport] button[data-k=all]').click();
+ } else console.log('  SKIP N11/N12: το Live δεν έχει φίλτρα (μόνο σήμερα)');
  // Ημερολόγιο: m + w + μη επιβεβαιωμένοι = όλοι
  await go('games');const cntG=async()=>{let n=0;for(const m of ['next','past']){await p.locator('#games .toggle button[data-m='+m+']').click();await p.waitForTimeout(80);n+=await cnt('#games .gm')}return n};
  const gAll2=await cntG();await p.locator('#games .gg button[data-gg=m]').click();const gMen2=await cntG();await p.locator('#games .gg button[data-gg=w]').click();const gWom2=await cntG();
@@ -233,7 +224,7 @@ for(const [w,h] of SIZES){console.log('== features '+w+'px');
   await p.locator('.mm-i[data-go="'+k+'"]').dispatchEvent('click');await p.waitForTimeout(450);
   const id=['vs','bet','chat'].includes(k)?k:'more';
   ok(await p.evaluate(i=>{const e=document.getElementById(i);return !!e&&!e.hidden&&e.innerText.trim().length>0},id),'F '+k+' εμφανίζει περιεχόμενο')}
- await go('more');ok(await cnt('.mm-i')===14,'F0 14 ενότητες στο μενού');
+ await go('more');ok(await cnt('.mm-i')===16,'F0 16 ενότητες στο μενού');
  await p.click('.mm-i[data-go="standings"]');await p.waitForTimeout(350);ok(await cnt('#more .tbl')>=1,'F11 πίνακες βαθμολογίας');
  await go('more');await p.click('.mm-i[data-go="archive"]');await p.waitForTimeout(350);
  ok(await cnt('#more .srch')===1,'F12 αναζήτηση αρχείου');

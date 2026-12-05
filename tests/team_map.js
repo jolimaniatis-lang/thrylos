@@ -49,9 +49,9 @@ for(const [sp,t,g,e] of GCASES){n++;const r=await p.evaluate(([s,t,g])=>classify
 for(const [m,e] of [[{sport:'polo',comp:'Champions League · Όμιλος',opp:'Χ',d:'2026-12-01',home:true,gender:'m'},'polo-m'],[{sport:'polo',comp:'Champions League · Όμιλος',opp:'Χ',d:'2026-12-01',home:true},'null'],[{sport:'polo',comp:'Πόλο ανδρών · Waterpolo League',opp:'Χ',d:'2026-12-01',home:true,gender:'w'},'null']]){n++;
  const r=await p.evaluate(m=>seasonToItem(m).team||'null',m);ok(r===e,'seasonToItem '+m.comp+' gender='+m.gender+': '+r+' αντί '+e)}
 // όλοι οι αγώνες του repo: η προτεινόμενη τιμή (tools/gender_preview.js) ταξινομεί ΧΩΡΙΣ αντίφαση και χωρίς αμφιβολία
-{const {spawnSync}=require('child_process');const pv=spawnSync('node',[path.join(root,'tools/gender_preview.js'),path.join(root,'data/schedule/season.json'),'/tmp/gp.json'],{encoding:'utf8'});n++;
+{const {spawnSync}=require('child_process');const pv=spawnSync('node',[path.join(root,'tools/gender_preview.js'),path.join(root,'data/schedule/season.json'),require('path').join(require('os').tmpdir(),'gp.json')],{encoding:'utf8'});n++;
  let j={};try{j=JSON.parse(pv.stdout)}catch(e){}ok(pv.status===0&&j.total===J("data/schedule/season.json").matches.length&&j.contradictions===0&&j.unclassified===0,'gender_preview: '+pv.stdout);
- const pr=JSON.parse(fs.readFileSync('/tmp/gp.json','utf8'));for(const o of pr){n++;const r=await p.evaluate(([s,c,g])=>classifyTeam(s,c,g).id||'null',[o.sport,o.comp,o.proposed]);ok(r===o.team&&r!=='null','προτεινόμενο gender '+o.proposed+' για '+o.d+' '+o.opp+': '+r)}}
+ const pr=JSON.parse(fs.readFileSync(require('path').join(require('os').tmpdir(),'gp.json'),'utf8'));for(const o of pr){n++;const r=await p.evaluate(([s,c,g])=>classifyTeam(s,c,g).id||'null',[o.sport,o.comp,o.proposed]);ok(r===o.team&&r!=='null','προτεινόμενο gender '+o.proposed+' για '+o.d+' '+o.opp+': '+r)}}
 const ms=J('data/schedule/season.json').matches;const un=[];const byTeam={};
 for(const m of ms){n++;const g=await cls(m.sport,m.comp);
  if(g==='null'){un.push(m);continue}

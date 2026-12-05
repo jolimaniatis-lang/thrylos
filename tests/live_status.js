@@ -27,6 +27,7 @@ const CASES=[
 for(const [name,upd,status,sc,d,expLive] of CASES){
  const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await ctx.route(/supabase\.co|euroleague\.net|incrowdsports/,r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
+ await ctx.route(/live-data\/auto\.json/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({updatedAt:new Date().toISOString(),matches:[]})}));
  await ctx.route(/\/data\/live\/now/,r=>r.fulfill({status:200,contentType:'application/json',body:mk(upd,status,sc,d)}));
  await p.goto('http://localhost:'+port+'/#live');await p.waitForTimeout(1400);
  const r=await p.evaluate(()=>({badgeLive:!!document.querySelector('#live .st-badge.live'),stale:!!document.querySelector('#live .st-badge.stale'),bar:document.querySelector('#live .lc-bar')?document.querySelector('#live .lc-bar').innerText:'',liveBtn:(document.querySelector('#live [data-f=status] button:nth-child(2) .n')||{}).textContent}));
@@ -43,8 +44,9 @@ for(const [name,upd,status,sc,d,expLive] of CASES){
 // προσεχείς/ολοκληρωμένοι από το ημερολόγιο δεν είναι ποτέ LIVE, ακόμη κι αν το live/now είναι φρέσκο
 {const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();
  await ctx.route(/supabase\.co|euroleague\.net|incrowdsports/,r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
+ await ctx.route(/live-data\/auto\.json/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({updatedAt:new Date().toISOString(),matches:[]})}));
  await ctx.route(/\/data\/live\/now/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({updatedAt:iso(-1*M),matches:[]})}));
  await p.goto('http://localhost:'+port+'/#live');await p.waitForTimeout(1500);
  const r=await p.evaluate(()=>({rows:document.querySelectorAll('#live .lc-row').length,live:document.querySelectorAll('#live .st-badge.live').length,bad:[...document.querySelectorAll('#live .lc-row .st-badge')].filter(e=>!/ΠΡΟΣΕΧΩΣ|ΤΕΛΙΚΟ|ΧΩΡΙΣ ΣΚΟΡ/.test(e.textContent)).length}));
- ok(r.rows>5&&r.live===0&&r.bad===0,'ημερολόγιο (προσεχείς/ολοκληρωμένοι): '+r.rows+' αγώνες, κανένας LIVE');await ctx.close()}
+ ok(r.rows>0&&r.live===0&&r.bad===0,'ημερολόγιο (προσεχείς/ολοκληρωμένοι): '+r.rows+' αγώνες, κανένας LIVE');await ctx.close()}
 await b.close();srv.close();console.log(f?'\nΑΠΟΤΥΧΙΕΣ: '+f:'\nΟΛΑ ΠΕΡΑΣΑΝ');process.exit(f?1:0)})();
