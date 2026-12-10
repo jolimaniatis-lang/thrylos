@@ -1,1 +1,1 @@
-{"blocked":"","done":[],"fixesDone":false,"startedAt":"2026-12-10T14:10:00+02:00","step":"ξεκίνησε"}
+{"startedAt":"2026-12-10T14:10:00+02:00","step":"τέλος","done":["14:12 πρώτος συγχρονισμός","14:20 έρευνα: 3 WebSearch + 3 WebFetch· 2 νέα items διαιτητών","14:27 τελικός συγχρονισμός: push OK"],"blocked":"Έρευνα περιορισμένη (<8 κλήσεις) λόγω πρόσφατης εκτέλεσης 13:44· δεν υπάρχει origin/news-data","fixesDone":false,"finishedAt":"2026-12-10T14:27:00+02:00","result":"2 νέα items (διαιτητές Τσέλιε και ντέρμπι μπάσκετ)· push OK.","pushed":true}
