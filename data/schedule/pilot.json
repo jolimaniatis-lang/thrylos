@@ -1,1 +1,1 @@
-{"id":"pilot","step":"τέλος","pushed":true,"finishedAt":"2026-12-10T09:15:00+02:00","fixesDone":false,"startedAt":"2026-12-10T09:11:00+02:00","result":"Έκδοση 10/12 από 3 σε 7 items (Τσέλιε, Euroleague)· push OK.","blocked":"Παλιά δεδομένα: όλα <3 ημέρες· schedulefixes: δεν υπάρχει branch news-data","done":["09:11 πρώτος συγχρονισμός: push OK","09:12 έρευνα: +4 items στην έκδοση 10/12· πόλο/ερασιτέχνης: κανένα άρθρο της 10/12","09:14 τελικός συγχρονισμός: push OK"]}
+{"blocked":"","done":[],"fixesDone":false,"startedAt":"2026-12-10T10:10:00+02:00","step":"ξεκίνησε"}
