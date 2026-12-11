@@ -1,1 +1,1 @@
-{"blocked":"","done":[],"fixesDone":false,"startedAt":"2026-12-11T19:10:49+02:00","step":"ξεκίνησε"}
+{"startedAt":"2026-12-11T19:10:49+02:00","step":"τέλος","finishedAt":"2026-12-11T19:34:00+02:00","result":"νέο item μπάτζετ ντέρμπι στην έκδοση 11/12 (14 items)","pushed":true,"fixesDone":false,"blocked":"Μπασκόνια schedulefixes (13/1→10/1): μόνο 365scores· δεν ενσωματώθηκε. Unresolved αμφίσημα χωρίς δεύτερη πηγή.","done":["19:14 πρώτος συγχρονισμός OK","19:25 έρευνα 8 WebSearch + web-fetch","19:33 τελικός συγχρονισμός OK (push 2d5566b)"]}
