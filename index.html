@@ -1074,14 +1074,11 @@ let gq="";
 function renderGames(){
   const box=$("#games");box.replaceChildren();
   if(!season){const e=el("div","empty");e.append(el("b",null,"Το ημερολόγιο φορτώνει"),el("p",null,"Όλοι οι αγώνες της σεζόν, σε όλα τα τμήματα."));box.append(e);return}
-  const all=(season.matches||[]).filter(x=>genOk(x)).filter(x=>gfilter==="all"?!HID.includes(SP(x.sport)):gmatch(x,gfilter)).filter(x=>!gq||nrm((x.opp||"")+" "+(x.comp||"")).includes(nrm(gq))).filter(x=>ggender==="all"||(TEAM_BY[classifyTeam(x.sport,x.comp,x.gender).id]||{}).g===ggender);
+  const all=(season.matches||[]).filter(x=>genOk(x)).filter(x=>gfilter==="all"?!HID.includes(SP(x.sport)):gmatch(x,gfilter)).filter(x=>!gq||nrm((x.opp||"")+" "+(x.comp||"")).includes(nrm(gq)));
   const played=all.filter(x=>x.score);
   const tg=el("div","toggle");[["next","Επόμενοι"],["past","Αποτελέσματα"]].forEach(([k,l])=>{const b=el("button",null,l);b.type="button";b.dataset.m=k;b.setAttribute("aria-pressed",k===gmode?"true":"false");tg.append(b)});
   tg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;gmode=b.dataset.m;renderGames()});box.append(tg);
   {const si=el("input","search");si.type="search";si.placeholder="Αναζήτηση αντιπάλου ή διοργάνωσης…";si.value=gq;si.setAttribute("aria-label","Αναζήτηση αγώνα");si.style.cssText="width:100%;min-height:44px;margin:8px 0;box-sizing:border-box";si.oninput=()=>{gq=si.value;clearTimeout(si._t);si._t=setTimeout(()=>{renderGames();const n=document.querySelector("#games input.search");if(n){n.focus();n.setSelectionRange(gq.length,gq.length)}},250)};box.append(si)}
-  {const gg=el("div","gg");gg.setAttribute("role","group");gg.setAttribute("aria-label","Ομάδα");[["all","Ανδρών & γυναικών"],["m","Ανδρών"],["w","Γυναικών"]].forEach(([k,l])=>{const b=el("button","tab",l);b.type="button";b.dataset.gg=k;b.setAttribute("aria-pressed",String(k===ggender));b.onclick=()=>{ggender=k;renderGames()};gg.append(b)});box.append(gg)}
-  if(ggender!=="all"){const hid=(season.matches||[]).filter(x=>gmatch(x,gfilter)&&!classifyTeam(x.sport,x.comp,x.gender).id).length;
-    if(hid){const nt=el("div","un-note");nt.append(hid+(hid===1?" αγώνας δεν περιλαμβάνεται":" αγώνες δεν περιλαμβάνονται")+" (δεν έχει επιβεβαιωθεί η ομάδα). ");const bb=el("button","moreb","Δες όλους");bb.type="button";bb.onclick=()=>{ggender="all";renderGames()};nt.append(bb);box.append(nt)}}
   const t=todayStr();
   let list=gmode==="next"?all.filter(x=>!x.score&&x.d>=t):all.filter(x=>x.score).slice().reverse();
   if(!list.length){box.append(el("div","none",gmode==="next"?"Δεν υπάρχουν προγραμματισμένοι αγώνες εδώ.":"Δεν υπάρχουν αποτελέσματα ακόμα."));}
