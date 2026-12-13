@@ -1527,7 +1527,9 @@ function openMatch(it,liveCard){
   if(it.bucket==="next"||it.bucket==="live"){const nb=el("button","qk-b","🔔 Ειδοποίησέ με για τον αγώνα");nb.type="button";nb.style.cssText="margin:10px 0;min-height:44px";nb.onclick=openNotify;body.append(nb)}
   if(it.sport==="basketball"&&/euroleague|ευρωλίγκα/i.test(it.comp||"")&&it.bucket!=="next")body.append(elStatsBox(it));
   if(it.sport==="football"&&it.gender!=="w"&&it.bucket!=="next")body.append(fbStatsBox(it));
-  if(it.src==="live"){const lc=liveCardOf(m);lc.classList.add("mc-live");body.append(lc)}
+  const detOk=it.sport==="basketball"||(it.sport==="football"&&it.gender!=="w");
+  if(it.src==="live"&&detOk){const lc=liveCardOf(m);lc.classList.add("mc-live");body.append(lc)}
+  else if(!detOk){}
   else{const e=el("div","lc-empty");e.append(el("b",null,"Δεν υπάρχουν αναλυτικά στοιχεία"),el("p",null,"Συνθέσεις, γεγονότα και στατιστικά εμφανίζονται μόνο όταν τα δίνει η πηγή. Για αυτόν τον αγώνα δεν έχουν δοθεί."));body.append(e)}
   const nav=el("div","qk mc-nav");
   const b1=el("button","qk-b","Βαθμολογία διοργάνωσης");b1.type="button";b1.onclick=()=>{close();mmenu=false;mtab="standings";try{localStorage.setItem("thr_m",mtab)}catch(_){}setView("more")};
