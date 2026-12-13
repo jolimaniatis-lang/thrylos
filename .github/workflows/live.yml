@@ -50,6 +50,7 @@ jobs:
             python3 tools/notify.py /tmp/prev.json /tmp/out/auto.json "$NTFY_TOPIC" || true
             python3 tools/finals.py /tmp/out/finals.json /tmp/out/auto.json || true
             python3 tools/football_stats.py /tmp/out/matchstats.json || true
+            python3 tools/basket_stats.py /tmp/out/matchstats.json || true
             publish
             sleep 20
           done
