@@ -39,7 +39,7 @@ def get(p):
     return d.get("response", [])
 isoly = lambda n: bool(re.fullmatch(r"olympia[ck]os( piraeus)?", (n or "").strip(), re.I))
 LAB = {"Ball Possession": "Κατοχή", "Total Shots": "Τελικές", "Shots on Goal": "Στην εστία", "Corner Kicks": "Κόρνερ", "Fouls": "Φάουλ",
-       "Offsides": "Οφσάιντ", "Yellow Cards": "Κίτρινες", "Red Cards": "Κόκκινες", "Total passes": "Πάσες", "Passes %": "Ακρίβεια πασών", "Goalkeeper Saves": "Επεμβάσεις"}
+       "Offsides": "Οφσάιντ", "Yellow Cards": "Κίτρινες", "Red Cards": "Κόκκινες", "Total passes": "Πάσες", "Passes %": "Ακρίβεια πασών", "Goalkeeper Saves": "Επεμβάσεις", "Blocked Shots": "Μπλοκαρισμένες", "Shots insidebox": "Μέσα στην περιοχή", "expected_goals": "Αναμενόμενα γκολ (xG)"}
 for m in todo + catch:
     if rem[0] < (12 if m in todo else 40): break
     k = m["d"] + "|" + m["opp"]; e = doc["matches"].get(k) or {}
@@ -62,7 +62,7 @@ for m in todo + catch:
         side = lambda tname: "oly" if isoly(tname) else "opp"
         ev = []
         for x in get("fixtures/events?fixture=%d" % fid):
-            if x["type"] not in ("Goal", "Card") or x["detail"] == "Missed Penalty": continue
+            if x["type"] not in ("Goal", "Card", "subst") or x["detail"] == "Missed Penalty": continue
             mn = x["time"]["elapsed"] + (x["time"].get("extra") or 0)
             ev.append({"min": mn, "t": x["type"], "d": x["detail"], "p": x["player"]["name"], "a": (x.get("assist") or {}).get("name"), "s": side(x["team"]["name"])})
         e["events"] = ev
@@ -85,7 +85,7 @@ for m in todo + catch:
                     try: rt = float(r)
                     except Exception: continue
                     arr.append({"name": p["player"]["name"], "rating": rt, "goals": s0["goals"].get("total") or 0, "assists": s0["goals"].get("assists") or 0, "min": s0["games"].get("minutes")})
-                pl[side(t["team"]["name"])] = sorted(arr, key=lambda z: -z["rating"])[:3]
+                pl[side(t["team"]["name"])] = sorted(arr, key=lambda z: -z["rating"])[:30]
             e["players"] = pl; e["final"] = True
         doc["matches"][k] = e
     except Exception as ex:
