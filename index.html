@@ -988,7 +988,9 @@ const BALLKW=[["volleyball",/βόλεϊ|volley/i],["basketball",/μπάσκετ|
 const ballKind=(s,t)=>{if(s!=="amateur")return s;t=String(t||"");let k="amateur",bi=1e9;BALLKW.forEach(([n,r])=>{const m=t.search(r);if(m>=0&&m<bi){bi=m;k=n}});return k};
 const ic=(s,t)=>{const d=el("div","ic");const h=ICON[ballKind(s,t)]||ICON.amateur;d.innerHTML=h;if(h.startsWith("<svg"))d.classList.add("glyph");return d};
 let HID=[];try{HID=JSON.parse(localStorage.getItem("thr_hid")||"[]")}catch(_){}
-const ok=x=>filter==="all"?!HID.includes(SP(x.sport)):SP(x.sport)===SP(filter);
+let GEN="all";try{const g=localStorage.getItem("thr_gen");if(g==="m"||g==="w")GEN=g}catch(_){}
+const genOk=x=>{if(GEN==="all")return true;const g=(TEAM_BY[classifyTeam(x.sport,x.comp,x.gender).id]||{}).g;return !g||g===GEN};
+const ok=x=>genOk(x)&&(filter==="all"?!HID.includes(SP(x.sport)):SP(x.sport)===SP(filter));
 function fmtShort(d){try{return new Date(d+"T12:00:00").toLocaleDateString("el-GR",{day:"numeric",month:"short"})}catch(e){return d}}
 function fmtDate(d){try{return new Date(d+"T12:00:00").toLocaleDateString("el-GR",{weekday:"short",day:"numeric",month:"short"})}catch(e){return d}}
 function when(f,year){const d=/(\d{1,2})\/(\d{1,2})/.exec(f.day||"");const t=/(\d{1,2}):(\d{2})/.exec(f.time||"");if(!d)return null;
@@ -1070,7 +1072,7 @@ let gq="";
 function renderGames(){
   const box=$("#games");box.replaceChildren();
   if(!season){const e=el("div","empty");e.append(el("b",null,"Το ημερολόγιο φορτώνει"),el("p",null,"Όλοι οι αγώνες της σεζόν, σε όλα τα τμήματα."));box.append(e);return}
-  const all=(season.matches||[]).filter(x=>gfilter==="all"?!HID.includes(SP(x.sport)):SP(x.sport)===SP(gfilter)).filter(x=>!gq||nrm((x.opp||"")+" "+(x.comp||"")).includes(nrm(gq))).filter(x=>ggender==="all"||(TEAM_BY[classifyTeam(x.sport,x.comp,x.gender).id]||{}).g===ggender);
+  const all=(season.matches||[]).filter(x=>genOk(x)).filter(x=>gfilter==="all"?!HID.includes(SP(x.sport)):SP(x.sport)===SP(gfilter)).filter(x=>!gq||nrm((x.opp||"")+" "+(x.comp||"")).includes(nrm(gq))).filter(x=>ggender==="all"||(TEAM_BY[classifyTeam(x.sport,x.comp,x.gender).id]||{}).g===ggender);
   const played=all.filter(x=>x.score);
   const tg=el("div","toggle");[["next","Επόμενοι"],["past","Αποτελέσματα"]].forEach(([k,l])=>{const b=el("button",null,l);b.type="button";b.dataset.m=k;b.setAttribute("aria-pressed",k===gmode?"true":"false");tg.append(b)});
   tg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;gmode=b.dataset.m;renderGames()});box.append(tg);
@@ -1233,12 +1235,18 @@ function dlICSAll(items,name){const pad=n=>String(n).padStart(2,"0");const L=["B
 function openSports(){const sc=el("div","scrim"),sh=el("div","sheet"),body=el("div","sh-body");const x=el("button","sh-close","×");x.type="button";x.setAttribute("aria-label","Κλείσιμο");
   const close=()=>{sc.remove();document.body.style.overflow="";render()};x.onclick=close;sc.onclick=e=>{if(e.target===sc)close()};
   body.append(el("h3",null,"Τα αθλήματά μου"),el("p",null,"Κλείσε όσα δεν σε ενδιαφέρουν· θα κρύβονται από τα νέα, το ημερολόγιο και το live. Με το 📅 περνάς όλους τους επόμενους αγώνες ενός αθλήματος στο ημερολόγιό σου με μία κίνηση."));
+  const pr=el("button","calb","⚽🏀 Μόνο ποδόσφαιρο και μπάσκετ");pr.type="button";pr.style.margin="6px 0 10px";pr.onclick=()=>{HID=["amateur"];try{localStorage.setItem("thr_hid",JSON.stringify(HID))}catch(_){};sc.remove();document.body.style.overflow="";openSports()};body.append(pr);
   [["football","Ποδόσφαιρο"],["basketball","Μπάσκετ"],["amateur","Πόλο & λοιπά τμήματα"]].forEach(([k,l])=>{const r=el("label");r.style.cssText="display:flex;align-items:center;gap:12px;min-height:48px;font:700 16px var(--body)";const c=document.createElement("input");c.type="checkbox";c.checked=!HID.includes(k);c.style.cssText="width:22px;height:22px";
     c.onchange=()=>{HID=c.checked?HID.filter(v=>v!==k):[...HID,k];try{localStorage.setItem("thr_hid",JSON.stringify(HID))}catch(_){}};
     const nn=()=>((season&&season.matches)||[]).filter(m=>!m.score&&m.d>=todayStr()&&SP(m.sport)===k);
     const w=el("div");w.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)";r.style.borderBottom="0";
     const cb=el("button","calb","📅 Όλοι οι αγώνες στο ημερολόγιο ("+nn().length+")");cb.type="button";cb.onclick=()=>{const l2=nn();if(l2.length)dlICSAll(l2,"olympiacos-"+k)};cb.disabled=!nn().length;
     r.append(c,l);w.append(r,cb);body.append(w)});
+  body.append(el("h4",null,"Ποιες ομάδες θέλω να βλέπω"));
+  const gw=el("div","gg");gw.setAttribute("role","group");gw.setAttribute("aria-label","Ομάδες");
+  [["all","Ανδρών & γυναικών"],["m","Μόνο ανδρών"],["w","Μόνο γυναικών"]].forEach(([k,l])=>{const b=el("button","tab",l);b.type="button";b.setAttribute("aria-pressed",k===GEN?"true":"false");
+    b.onclick=()=>{GEN=k;try{localStorage.setItem("thr_gen",k)}catch(_){}gw.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b?"true":"false"))};gw.append(b)});
+  body.append(gw,el("p","foot","Αγώνες χωρίς σαφή ένδειξη ανδρών/γυναικών εμφανίζονται πάντα. Οι επιλογές μένουν αποθηκευμένες σε αυτή τη συσκευή."));
   sh.append(x,body);sc.append(sh);document.body.append(sc);document.body.style.overflow="hidden"}
 function openNotify(){const sc=el("div","scrim"),sh=el("div","sheet"),body=el("div","sh-body");const x=el("button","sh-close","×");x.type="button";x.setAttribute("aria-label","Κλείσιμο");
   const close=()=>{sc.remove();document.body.style.overflow=""};x.onclick=close;sc.onclick=e=>{if(e.target===sc)close()};
