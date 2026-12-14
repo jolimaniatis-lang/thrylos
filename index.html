@@ -1807,12 +1807,18 @@ function renderBet(){const box=$("#bet");box.replaceChildren();const d=X.betting
     const tt=el("div");tt.append(el("b",null,m.match||""),el("small",null,[WD[dt.getDay()]+" "+dt.getDate()+"/"+(dt.getMonth()+1),m.t,m.comp,m.tv].filter(Boolean).join(" · ")));hd.append(tt);c.append(hd);
     const books=(m.odds&&Array.isArray(m.odds.books)&&m.odds.books.length)?m.odds.books:(m.odds&&(m.odds.items||[]).length?[{b:m.odds.src||"",asOf:m.odds.asOf,items:m.odds.items}]:[]);
     if(!books.length){c.append(el("div","odds-n","Αποδόσεις: "+(m.oddsNote||"δεν βρέθηκαν ακόμα· δες Stoiximan / Novibet.")));box.append(c);return}
-    books.forEach(bk=>{if(bk.b){const h=el("div","odds-n");h.style.cssText="font-weight:700;color:var(--ink);padding-top:10px";h.textContent=bk.b+(bk.asOf?" · "+bk.asOf:"");c.append(h)}
-      const o=el("div","odds");(bk.items||[]).forEach(x=>{const q=el("div");q.append(el("small",null,x.l),el("b",null,fmt(x.v)));
+    const grp=(items,title)=>{if(!(items||[]).length)return;if(title){const h=el("div","odds-n");h.style.cssText="font-weight:600;padding-top:6px";h.textContent=title;c.append(h)}
+      const tot=items.reduce((a,x)=>a+(typeof x.v==="number"&&x.v>0?1/x.v:0),0);
+      const o=el("div","odds");items.forEach(x=>{const q=el("div");q.append(el("small",null,x.l),el("b",null,fmt(x.v)));
+        if(tot>0&&typeof x.v==="number"&&x.v>0)q.append(el("small",null,"≈ "+Math.round(100/x.v/tot)+"%"));
         const op=x.open!=null?x.open:(Array.isArray(x.hist)&&x.hist.length?x.hist[0][1]:null);
         if(typeof op==="number"&&typeof x.v==="number"&&Math.abs(op-x.v)>=0.005){const up=x.v>op;const mv=el("small",null,(up?"▲ ":"▼ ")+fmt(op)+" → "+fmt(x.v));mv.style.cssText="font-weight:700;color:"+(up?"var(--ok,#1b7f3b)":"var(--warn,#80520B)");mv.setAttribute("aria-label",(up?"ανεβαίνει":"πέφτει")+" από "+fmt(op)+" σε "+fmt(x.v));q.append(mv)}
         else if(typeof op==="number")q.append(el("small",null,"= αμετάβλητη"));
-        o.append(q)});c.append(o)});
+        o.append(q)});c.append(o)};
+    books.forEach(bk=>{if(bk.b){const h=el("div","odds-n");h.style.cssText="font-weight:700;color:var(--ink);padding-top:10px";h.textContent=bk.b+(bk.asOf?" · "+bk.asOf:"");c.append(h)}
+      grp(bk.items,bk.mainTitle||"");(bk.markets||[]).forEach(mk=>grp(mk.items,mk.n))});
+    if(m.analysis&&(m.analysis.points||[]).length){const a=el("div","box");a.style.margin="10px 0 0";a.append(el("h4",null,m.analysis.title||"Γιατί αυτές οι αποδόσεις"));const ul=el("ul");ul.style.cssText="margin:0;padding-left:18px";m.analysis.points.forEach(p=>ul.append(el("li",null,p)));a.append(ul);if(m.analysis.basis)a.append(el("p","foot",m.analysis.basis));c.append(a)}
+    c.append(el("div","odds-n","Το «≈ %» είναι η πιθανότητα που προκύπτει από την απόδοση (χωρίς το περιθώριο της εταιρείας). Δεν είναι εγγύηση ούτε συμβουλή."));
     c.append(el("div","odds-n","Οι αποδόσεις αλλάζουν συνεχώς· επιβεβαίωσέ τες στη στοιχηματική πριν παίξεις."));box.append(c)});
   const ch=chipsOf(d.sources);if(ch)box.append(ch);if(d.updatedAt)box.append(el("p","foot","Ενημερώθηκε "+updTxt(d.updatedAt)))}
 
@@ -1965,7 +1971,7 @@ function render(){
   $("#headline").hidden=false;if(view!=="chat"){clearInterval(chatTimer);document.querySelectorAll(".composer").forEach(x=>x.remove())}
   if(view==="chat"){$("#next").hidden=true;$("#headline").textContent="Live chat για τους φίλους του Θρύλου";$("#tabs").replaceChildren();if(!chatBuilt)renderChat();return}
   if(view==="live"){$("#next").hidden=true;$("#headline").textContent="Live score";$("#tabs").replaceChildren();renderLive();return}
-  if(view==="bet"){$("#next").hidden=true;$("#headline").textContent="Στοίχημα · αποδόσεις επόμενων αγώνων";renderTabs();renderBet();return}
+  if(view==="bet"){$("#next").hidden=true;$("#headline").textContent="Στοίχημα · αναλυτικές αποδόσεις επόμενων αγώνων";renderTabs();renderBet();return}
   if(view==="more"&&mmenu){$("#next").hidden=true;$("#headline").textContent="Όλες οι υπόλοιπες ενότητες";$("#tabs").replaceChildren();renderMoreMenu();return}
   if(view==="more"){$("#next").hidden=true;$("#headline").textContent=MHEAD[mtab]||"Βαθμολογίες, στατιστικά, τιμωρίες και αρχείο";renderTabs();renderMore();const bk=el("button","mm-back","‹ Κι άλλα");bk.type="button";bk.onclick=()=>{mmenu=true;render();window.scrollTo({top:0})};$("#more").prepend(bk);return}
   if(view==="vs"){$("#next").hidden=true;$("#headline").textContent="Σύγκριση με τους επόμενους αντιπάλους";renderTabs();renderVs();return}
