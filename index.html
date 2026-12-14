@@ -1786,7 +1786,7 @@ function renderMore(){const box=$("#more");box.replaceChildren();
     const f=el("div","feed");ts.forEach(x=>{const c=el("article","card");const top=el("div","card-top");top.append(ic("amateur",x.sport),el("span","card-sport",x.sport||""));if(x.pos)top.append(el("span","pill",x.pos));c.append(top,el("h3",null,x.title||x.comp||""));
       if(x.comp&&x.title)c.append(el("p","who",x.comp));[["Τελευταίο",x.last],["Επόμενο",x.next]].forEach(([l,v])=>{if(v){const p=el("p");p.append(el("b",null,l+": "),v);c.append(p)}});if(x.note)c.append(el("p",null,x.note));
       const ft=el("div","card-foot");ft.append(srcLink(x.source,x.url));c.append(ft);f.append(c)});box.append(f)}
-  const ch=chipsOf(d.sources);if(ch)box.append(ch);if(d.updatedAt)box.append(el("p","foot","Ενημερώθηκε "+updTxt(d.updatedAt)))}
+  const ch=chipsOf(d&&d.sources);if(ch)box.append(ch);const ut=(ODDS&&ODDS.updatedAt)||(d&&d.updatedAt);if(ut)box.append(el("p","foot","Ενημερώθηκε "+updTxt(ut)))}
 function renderArchive(box){const inp=el("input","srch");inp.type="search";inp.placeholder="Αναζήτηση στο αρχείο (όνομα, ομάδα, θέμα)";inp.value=aq;inp.setAttribute("aria-label","Αναζήτηση");
   const out=el("div","feed");box.append(inp,out);
   const draw=()=>{out.replaceChildren();const q=nrm(aq.trim());let n=0;
@@ -1798,8 +1798,12 @@ function renderArchive(box){const inp=el("input","srch");inp.type="search";inp.p
       b.onclick=()=>{cur=e;setView("news")};out.append(b)});
     if(!n)out.append(el("div","none",editions.length?"Δεν βρέθηκε τίποτα.":"Το αρχείο γεμίζει κάθε πρωί."))};
   inp.addEventListener("input",()=>{aq=inp.value;draw()});draw()}
+let ODDS=null,oddsReq=false;
+function oddsMerged(d){const base=((d&&d.matches)||[]).slice();if(!ODDS||!Array.isArray(ODDS.matches))return base;
+  ODDS.matches.forEach(o=>{const i=base.findIndex(x=>x.d===o.d&&SP(x.sport)===SP(o.sport)&&(x.t===o.t||!x.t||!o.t));if(i<0)base.push(o);else base[i]=Object.assign({},base[i],{odds:o.odds})});return base}
 function renderBet(){const box=$("#bet");box.replaceChildren();const d=X.betting;
-  const t0=todayStr();const ms=((d&&d.matches)||[]).filter(m=>m.d>=t0&&(bfilter==="all"||SP(m.sport)===SP(bfilter))).sort((a,b)=>(a.d+(a.t||"")).localeCompare(b.d+(b.t||"")));
+  if(!oddsReq){oddsReq=true;ghJson("odds-data/odds.json").then(j=>{ODDS=j;if(view==="bet")renderBet()}).catch(()=>{})}
+  const t0=todayStr();const ms=oddsMerged(d).filter(m=>m.d>=t0&&(bfilter==="all"||SP(m.sport)===SP(bfilter))).sort((a,b)=>(a.d+(a.t||"")).localeCompare(b.d+(b.t||"")));
   if(!ms.length){box.append(emptyBox(["Οι αποδόσεις συμπληρώνονται","Για κάθε επόμενο αγώνα: οι αποδόσεις των στοιχηματικών και πώς κινούνται μέχρι την έναρξη."]));
     if(d&&d.updatedAt)box.append(el("p","foot","Ενημερώθηκε "+updTxt(d.updatedAt)));return}
   const fmt=v=>typeof v==="number"?v.toFixed(2):String(v);

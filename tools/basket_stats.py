@@ -34,7 +34,7 @@ def get(p):
     d = json.load(r)
     if d.get("errors"): raise RuntimeError(str(d["errors"])[:80])
     return d.get("response", [])
-isoly = lambda n: bool(re.search(r"olympiac?kos", n or "", re.I))
+isoly = lambda n: bool(re.search(r"olympia[ck]os", n or "", re.I))
 def g(o, *ks):
     for k in ks:
         if not isinstance(o, dict): return None
