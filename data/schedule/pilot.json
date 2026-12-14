@@ -1,1 +1,1 @@
-{"blocked":"","done":[],"fixesDone":false,"startedAt":"2026-12-14T21:10:00+02:00","step":"ξεκίνησε"}
+{"startedAt":"2026-12-14T21:10:00+02:00","step":"τέλος","blocked":"","fixesDone":false,"done":["21:12 πρώτος συγχρονισμός: push OK","21:20 έρευνα: 2 WebSearch + 4 σελίδες","21:25 season: τελικός League Cup βόλεϊ 23/12→22/12 (και fixtures έκδοσης)· push OK","schedulefixes: branch news-data δεν υπάρχει· στοίχημα/Telegram δεν έτρεξε· κανένα email"],"finishedAt":"2026-12-14T21:30:00+02:00","result":"Μετάθεση τελικού βόλεϊ 23/12→22/12 στο season και την έκδοση.","pushed":true}
