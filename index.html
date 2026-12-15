@@ -1443,7 +1443,8 @@ function renderLive(){
     const h=el("div","grp-h");h.append(ic(k),el("h2",null,title),el("span","cnt",g.length+""));sec.append(h);
     const CAP=8;const more=el("button","moreb","Δες άλλους "+(g.length-CAP));more.type="button";let shown=0;
     const addRow=it=>{
-      if(it.src==="live"&&(it.bucket==="live"||it.bucket==="stale")){sec.insertBefore(liveCard(it.m),more.parentNode?more:null);return}
+      if(it.src==="live"&&(it.bucket==="live"||it.bucket==="stale")){const rf=more.parentNode?more:null;sec.insertBefore(liveCard(it.m),rf);
+        const sb=it.sport==="basketball"&&it.gender!=="w"?(/euroleague|ευρωλίγκα/i.test(it.comp||"")?elStatsBox(it):bbStatsBox(it)):(it.sport==="football"&&it.gender!=="w"?fbStatsBox(it):null);if(sb)sec.insertBefore(sb,rf);return}
       const r=mkMatchRow(it,liveCard);sec.insertBefore(r,more.parentNode?more:null)};
     g.slice(0,CAP).forEach(addRow);if(g.length>CAP){sec.append(more);more.onclick=()=>{g.slice(CAP).forEach(addRow);more.remove()}}
     box.append(sec)});
