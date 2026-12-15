@@ -1258,16 +1258,16 @@ const EL={};const elCodes={};let elBusy=false,elFail=0,elNext=0;
 const elSeason=()=>{const d=new Date();return "E"+(d.getMonth()>=7?d.getFullYear():d.getFullYear()-1)};
 const elNum=v=>{const n=parseInt(v,10);return isNaN(n)?null:n};
 async function elFind(m){
-  if(m.elCode)return m.elCode;if(elCodes[m.id]!==undefined)return elCodes[m.id];
+  const ck=(m.id||"")+"|"+m.d+"|"+(m.opp||"");
+  if(m.elCode)return m.elCode;if(elCodes[ck])return elCodes[ck];
   const u="https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/E/seasons/"+elSeason()+"/games?TeamCode=OLY";
   const r=await fetch(u);if(!r.ok)throw new Error("games "+r.status);const j=await r.json();
   const arr=Array.isArray(j)?j:(j.data||j.games||j.items||[]);let code=null;
-  const day=m.d;const dMs=new Date(day+"T12:00:00Z").getTime();
-  for(const g of arr){const st=JSON.stringify(g);if(!/"OLY"/.test(st))continue;
-    const dm=(g.date||g.localDate||g.startDate||g.utcDate||st.match(/\d{4}-\d{2}-\d{2}/)||[""])[0].toString().slice(0,10);
-    if(!dm||Math.abs(new Date(dm+"T12:00:00Z").getTime()-dMs)>864e5)continue;
-    const c=g.gameCode??g.code??g.game_code??g.number??null;const n=elNum(c!=null?String(c).replace(/^.*?(\d+)$/,"$1"):null);if(n){code=n;break}}
-  elCodes[m.id]=code;return code}
+  const athDay=v=>{const t=new Date(v);if(isNaN(t))return"";return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Athens"}).format(t)};
+  for(const g of arr){const hc=(g.home&&g.home.code)||"",ac=(g.away&&g.away.code)||"";if(hc!=="OLY"&&ac!=="OLY")continue;
+    const dm=athDay(g.date||g.confirmedDate||g.startDate||g.utcDate||"");if(!dm||dm!==m.d)continue;
+    const n=elNum(g.code!=null?g.code:(g.identifier||"").replace(/^.*?(\d+)$/,"$1"));if(n){code=n;break}}
+  if(code)elCodes[ck]=code;return code}
 async function elPoll(){
   if(elBusy||document.visibilityState!=="visible"||Date.now()<elNext)return;
   const t=todayStr();const ms=((live&&live.matches)||[]).filter(m=>m.d===t&&m.sport==="basketball"&&/euroleague|ευρωλίγκα/i.test(m.comp||"")&&m.status!=="ft"&&EL[m.id+"_ft"]!==1);
