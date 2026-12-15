@@ -5,5 +5,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "== games"; curl -s -D- -m 20 "https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/E/seasons/E2026/games?TeamCode=OLY" -H "Origin: https://jolimaniatis-lang.github.io" | head -c 1500
-          echo; echo "== box"; for c in 1 120 130 140 150; do echo "gc $c"; curl -s -D- -m 20 "https://live.euroleague.net/api/Boxscore?gamecode=$c&seasoncode=E2026" -H "Origin: https://jolimaniatis-lang.github.io" | head -c 400; echo; done
+          curl -s -m 20 "https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/E/seasons/E2026/games?TeamCode=OLY" -o g.json
+          python3 - <<'P'
+          import json
+          j=json.load(open('g.json'));a=j['data']
+          print(len(a))
+          for g in a:
+            s=json.dumps(g)
+            if '2026-12-1' in s and ('PAR' in s or 'Paris' in s):
+              print(json.dumps(g)[:900]); print({k:g[k] for k in g if k in('code','identifier','date','localDate','utcDate','startDate','status')})
+          print(sorted({k for g in a[:1] for k in g}))
+          P
+      - run: |
+          for c in 120 121 122 123 124 125 126 127 128 129 130; do echo "gc $c"; curl -s -m 20 "https://live.euroleague.net/api/Boxscore?gamecode=$c&seasoncode=E2026" | head -c 160; echo; done
