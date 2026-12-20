@@ -1,0 +1,21 @@
+name: tmpcheck
+on: workflow_dispatch
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          APISPORTS_KEY: ${{ secrets.APISPORTS_KEY }}
+        run: |
+          echo '{}' > /tmp/m.json
+          python3 tools/football_stats.py /tmp/m.json; echo "exit $?"; head -c 600 /tmp/m.json; echo
+          curl -s -D /tmp/h -m 25 "https://v3.football.api-sports.io/fixtures?date=2026-12-20&timezone=Europe/Athens" -H "x-apisports-key: $APISPORTS_KEY" -o /tmp/f.json
+          grep -i "x-ratelimit-requests" /tmp/h
+          python3 - <<'P'
+          import json
+          d=json.load(open('/tmp/f.json'));print('errors',d.get('errors'),'results',d.get('results'))
+          for x in d.get('response',[]):
+            n=x['teams']['home']['name']+' '+x['teams']['away']['name']
+            if 'lymp' in n or 'anaitol' in n: print(x['fixture']['id'],n,x['fixture']['status'],x['league']['name'])
+          P
