@@ -1,1 +1,1 @@
-{"blocked":"","done":["13:10 repo έτοιμο (main 8f01c67)"],"fixesDone":true,"startedAt":"2026-12-23T13:10:00+02:00","step":"ξεκίνησε"}
+{"startedAt":"2026-12-23T14:10:00+02:00","step":"τέλος","done":["14:10 repo έτοιμο, live.yml dispatch","14:15 8 αναζητήσεις: μόνο νέο το sold out Ολυμπιακός–ΑΕΚ","14:20 push OK"],"blocked":"","finishedAt":"2026-12-23T14:25:00+02:00","result":"νέο item sold out ΑΕΚ στην έκδοση 23/12","pushed":true,"fixesDone":true}
