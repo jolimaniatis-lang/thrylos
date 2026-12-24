@@ -1,1 +1,1 @@
-{"blocked":"","done":[],"fixesDone":true,"startedAt":"2026-12-24T21:10:00+02:00","step":"ξεκίνησε"}
+{"startedAt":"2026-12-24T21:10:00+02:00","step":"ολοκληρώθηκε","done":["21:11 πρώτος συγχρονισμός: push OK","21:25 έρευνα: 8 WebSearch + 2 agents web-fetch","21:35 edition 24/12: +3 items (13), push OK"],"blocked":"schedulefixes: Καλαμάτα Κύπελλο 12/1 19:00 δεν ενσωματώθηκε (sdna: μόνο παράθυρο 12-14/1)· Άρης 20/1→23/1 χωρίς δεύτερη πηγή","fixesDone":true,"finishedAt":"2026-12-24T21:40:00+02:00","result":"Edition 24/12 +3 items (Λόιντ, Καμπάτσο, τραυματισμοί)","pushed":true}
