@@ -1,1 +1,1 @@
-{"blocked":"","done":[],"fixesDone":true,"startedAt":"2026-12-25T17:10:00+02:00","step":"ξεκίνησε"}
+{"startedAt":"2026-12-25T16:10:00+02:00","finishedAt":"2026-12-25T16:25:00+02:00","step":"ολοκληρώθηκε","fixesDone":true,"pushed":true,"done":["16:11 πρώτος συγχρονισμός OK","16:20 νέο item Νους/ΟΦΗ","16:24 τελικός συγχρονισμός OK, updatedAt 16:20 στο GitHub"],"blocked":"news-data branch δεν υπάρχει στο origin· έρευνα <8 κλήσεις λόγω χρόνου","result":"Νέο item Νους/ΟΦΗ στην έκδοση 25/12 (16:20)"}
