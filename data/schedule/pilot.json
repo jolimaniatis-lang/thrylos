@@ -1,1 +1,15 @@
-{"blocked":"","done":["08:12 repo main τρέχον, βάση=repo","08:20 έρευνα: 8 WebSearch + 5 άρθρα WebFetch (gazzetta, sdna, sport24)· όλα τα άρθρα 18–29/12, κανένα νέο της 31/12 πέραν των ήδη καταχωρημένων (10 items, updatedAt 07:25)","08:25 παλιά δεδομένα: scorers/discipline/rumors/quotes/betting όλα ≤2 ημέρες· schedulefixes: fixes/adds κενά, unresolved 2 (23/1 Apollonios, 30/1 Aris, αμφίσημα, χωρίς δεύτερη πηγή)· live watchdog: κανένας αγώνας σήμερα"],"fixesDone":true,"startedAt":"2026-12-31T08:10:00+02:00","step":"ολοκληρώθηκε","finishedAt":"2026-12-31T08:30:00+02:00","result":"Καμία αλλαγή στο περιεχόμενο (έκδοση 31/12 ήδη πλήρης, 10 items)· ενημερώθηκε μόνο το ημερολόγιο εκτέλεσης.","pushed":true}
+{
+  "blocked": "",
+  "done": [
+    "09:12 repo main τρέχον, validate_data: 0 σφάλματα",
+    "09:25 έρευνα: 9 WebSearch + 3 σελίδες· κανένα νέο άρθρο της 31/12 πέραν των 10 items",
+    "09:28 παλιά δεδομένα όλα <3 ημέρες· schedulefixes χωρίς fixes/adds, 2 unresolved χωρίς δεύτερη πηγή· live watchdog: κανένας αγώνας σήμερα",
+    "09:30 updatedAt έκδοσης 09:30"
+  ],
+  "fixesDone": true,
+  "startedAt": "2026-12-31T09:10:00+02:00",
+  "step": "ολοκληρώθηκε",
+  "finishedAt": "2026-12-31T09:35:00+02:00",
+  "result": "Καμία ουσιαστική αλλαγή (έκδοση 31/12 πλήρης, 10 items)· ανανεώθηκε updatedAt και το ημερολόγιο εκτέλεσης.",
+  "pushed": true
+}
