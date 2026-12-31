@@ -1,15 +1,1 @@
-{
-  "blocked": "",
-  "done": [
-    "09:12 repo main τρέχον, validate_data: 0 σφάλματα",
-    "09:25 έρευνα: 9 WebSearch + 3 σελίδες· κανένα νέο άρθρο της 31/12 πέραν των 10 items",
-    "09:28 παλιά δεδομένα όλα <3 ημέρες· schedulefixes χωρίς fixes/adds, 2 unresolved χωρίς δεύτερη πηγή· live watchdog: κανένας αγώνας σήμερα",
-    "09:30 updatedAt έκδοσης 09:30"
-  ],
-  "fixesDone": true,
-  "startedAt": "2026-12-31T09:10:00+02:00",
-  "step": "ολοκληρώθηκε",
-  "finishedAt": "2026-12-31T09:35:00+02:00",
-  "result": "Καμία ουσιαστική αλλαγή (έκδοση 31/12 πλήρης, 10 items)· ανανεώθηκε updatedAt και το ημερολόγιο εκτέλεσης.",
-  "pushed": true
-}
+{"blocked":"","done":[],"fixesDone":true,"startedAt":"2026-12-31T10:10:00+02:00","step":"ξεκίνησε"}
