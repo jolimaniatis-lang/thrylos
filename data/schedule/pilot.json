@@ -1,1 +1,1 @@
-{"blocked":"","done":[],"fixesDone":true,"startedAt":"2026-12-31T01:11:00+02:00","step":"ξεκίνησε"}
+{"blocked":"","done":["07:11 repo main τρέχον","07:25 έκδοση 31/12 +2 items","07:30 έλεγχος παλιών δεδομένων"],"fixesDone":true,"startedAt":"2026-12-31T09:10:00+02:00","step":"ολοκληρώθηκε","finishedAt":"2026-12-31T07:35:00+02:00","result":"Έκδοση 31/12: +2 items (Βεζένκοφ MVP αγωνιστικής, Ορτίθ φήμη), διόρθωση ημέρας στο headline.","pushed":false}
