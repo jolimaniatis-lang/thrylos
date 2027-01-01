@@ -1,1 +1,1 @@
-{"blocked":"","done":[],"fixesDone":true,"startedAt":"2027-01-01T01:10:00+02:00","step":"ξεκίνησε"}
+{"startedAt":"2027-01-01T07:10:00+02:00","step":"ολοκληρώθηκε","fixesDone":true,"blocked":"","done":["07:12 repo συγχρονισμένο","07:40 έκδοση 1/1: +2 items, push OK","ΔΕΝ έγιναν: ανανέωση παλιών tabs, schedulefixes"],"finishedAt":"2027-01-01T07:45:00+02:00","result":"+2 items στην έκδοση 1/1, push OK","pushed":true}
