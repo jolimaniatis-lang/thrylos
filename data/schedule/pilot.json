@@ -1,1 +1,15 @@
-{"startedAt":"2027-01-02T10:10:00+02:00","step":"ολοκληρώθηκε","done":["10:12 συγχρονισμός: repo στο τρέχον main, βάση = GitHub","10:20 έρευνα: 6 WebSearch + 9 άρθρα (gazzetta, sdna, in.gr, fosonline)· 3 σελίδες sportal client_error","10:35 έκδοση 2/1: 5→9 items (Μπαρτζώκας/ξένοι ντέρμπι, Πουέρτα-Γιαζίτσι προπόνηση, αγώνες Ισραήλ Euroleague, Top-50)","10:40 push OK, updatedAt 10:35 στο GitHub"],"blocked":"Δεν υπάρχει ArtifactData out_dir/sync σε αυτή τη συνεδρία: έκδοση γράφτηκε στη βάση (db_write) και στο repo χειροκίνητα. Δεν ανανεώθηκαν scorers/discipline/quotes/betting (30/12, <3 ημέρες) ούτε schedulefixes (δεν υπάρχει branch news-data).","fixesDone":true,"finishedAt":"2027-01-02T10:41:00+02:00","result":"έκδοση 2/1 συμπληρώθηκε σε 9 items","pushed":true}
+{
+ "startedAt": "2027-01-02T11:12:00+02:00",
+ "step": "ολοκληρώθηκε",
+ "done": [
+  "10:12 συγχρονισμός: repo στο τρέχον main, βάση = GitHub",
+  "10:20 έρευνα: 6 WebSearch + 9 άρθρα (gazzetta, sdna, in.gr, fosonline)· 3 σελίδες sportal client_error",
+  "10:35 έκδοση 2/1: 5→9 items (Μπαρτζώκας/ξένοι ντέρμπι, Πουέρτα-Γιαζίτσι προπόνηση, αγώνες Ισραήλ Euroleague, Top-50)",
+  "10:40 push OK, updatedAt 10:35 στο GitHub"
+ ],
+ "blocked": "Δεν υπάρχει ArtifactData export/sync.py σε αυτή τη συνεδρία: χειροκίνητη εγγραφή βάσης και repo. Δεν ανανεώθηκαν scorers/discipline/quotes/rumors/betting (<3 ημέρες)· δεν υπάρχει branch news-data.",
+ "fixesDone": true,
+ "finishedAt": "2027-01-02T11:36:00+02:00",
+ "result": "έκδοση 2/1: +1 item (Ντόρσεϊ/ΠΑΟΚ) και πλήρη κείμενα σε 2",
+ "pushed": true
+}
