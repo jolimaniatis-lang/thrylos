@@ -1,15 +1,1 @@
-{
- "startedAt": "2027-01-02T11:12:00+02:00",
- "step": "ολοκληρώθηκε",
- "done": [
-  "10:12 συγχρονισμός: repo στο τρέχον main, βάση = GitHub",
-  "10:20 έρευνα: 6 WebSearch + 9 άρθρα (gazzetta, sdna, in.gr, fosonline)· 3 σελίδες sportal client_error",
-  "10:35 έκδοση 2/1: 5→9 items (Μπαρτζώκας/ξένοι ντέρμπι, Πουέρτα-Γιαζίτσι προπόνηση, αγώνες Ισραήλ Euroleague, Top-50)",
-  "10:40 push OK, updatedAt 10:35 στο GitHub"
- ],
- "blocked": "Δεν υπάρχει ArtifactData export/sync.py σε αυτή τη συνεδρία: χειροκίνητη εγγραφή βάσης και repo. Δεν ανανεώθηκαν scorers/discipline/quotes/rumors/betting (<3 ημέρες)· δεν υπάρχει branch news-data.",
- "fixesDone": true,
- "finishedAt": "2027-01-02T11:36:00+02:00",
- "result": "έκδοση 2/1: +1 item (Ντόρσεϊ/ΠΑΟΚ) και πλήρη κείμενα σε 2",
- "pushed": true
-}
+{"startedAt":"2027-01-02T12:10:00+02:00","step":"ολοκληρώθηκε","fixesDone":true,"pushed":true,"blocked":"Δεν υπάρχει ArtifactData export/sync.py σε αυτή τη συνεδρία: γράφτηκε χειροκίνητα βάση (db_write) και repo. Δεν ανανεώθηκαν scorers/discipline/quotes/betting (<3 ημέρες από 30/12, updatedAt 14:40–18:25)· δεν υπάρχει branch news-data άρα ούτε schedulefixes.","done":["12:10 συγχρονισμός: repo στο τρέχον main (HEAD 723f7b4)","12:15 έρευνα: 8 WebSearch + 10 άρθρα (novasports, sdna, athletiko, redfreaks, gazzetta, fosonline)· νέο μόνο Novasports «Μετρά αντίστροφα ο Πουέρτα» (2/1 11:48)· πόλο: κανένας σημερινός αγώνας (το «ντέρμπι 3/1» της Gazzetta είναι πινγκ πονγκ)· βόλεϊ Ολυμπιακός–Άρης 3/1 17:00 Ρέντη, ESAP TV","12:15 έκδοση 2/1: 10→11 items, fixture βόλεϊ με tv, updatedAt 12:15","12:20 push OK (56a13c0 + index)"],"finishedAt":"2027-01-02T12:20:00+02:00","result":"έκδοση 2/1: +1 item (Πουέρτα/Novasports) και τηλεοπτική μετάδοση βόλεϊ 3/1"}
