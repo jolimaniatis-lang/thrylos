@@ -1,1 +1,78 @@
-{"list":[{"absOly":["Τζόζεφ, Τζόουνς, Παπανικολάου δεν έπαιξαν με Μύκονο· ΜακΚίσικ εκτός λίστας (eurohoops 27/12) — επιβεβαιώστε αποστολή"],"absOpp":[],"angle":"Δεν βρέθηκαν επίσημες απουσίες της Βιλερμπάν. Περιμένετε αποστολές πριν από αγορές πόντων/χάντικαπ.","comp":"Euroleague · 20η αγων.","d":"2026-12-30","h2h":"5/12/2026: Ολυμπιακός - Βιλερμπάν 97-81","home":false,"id":"vilermpan-2026-12-30","keys":["Στον πρώτο γύρο ο Ολυμπιακός κέρδισε 97-81 στο σπίτι του (5/12) και έμεινε μόνος πρώτος"],"meta":"Γαλλία · εκτός έδρας· ανοίγει ο δεύτερος γύρος","note":"","olyForm":"82-63 με Μύκονο (27/12, GBL)· 94-71 με Μπάγερν (22/12)","opp":"Βιλερμπάν","oppForm":"","rows":[],"sources":[{"title":"eurohoops 27/12","url":"https://www.eurohoops.net/el/heba-el/2055916/olimpiakos-mikonos-82-63-sunday-funday-me-avra-tzorntan-loint/"},{"title":"newsit 5/12","url":"https://www.newsit.gr/athlitika/olympiakos-vilermpan-97-81-teliko-ksekourasti-niki-ton-peiraioton-sti-euroleague/4839345/"}],"sport":"basketball","t":"21:00"},{"absOly":[],"absOpp":[],"angle":"Δεν βρέθηκαν επίσημες απουσίες. Περιμένετε αποστολές πριν από οποιαδήποτε αγορά.","comp":"Basket League · 13η αγων.","d":"2027-01-03","h2h":"","home":false,"id":"panathinaikos-2027-01-03","keys":["Ντέρμπι εκτός έδρας· εισιτήρια μόνο μέσω more.com (eurohoops 23/12)","Ο Ολυμπιακός ξεκίνησε τη σεζόν με -2 και κυνηγά ΠΑΟΚ και Παναθηναϊκό"],"meta":"Telekom Center Athens · τελευταία αγωνιστική του α΄ γύρου","note":"","olyForm":"11η νίκη στη GBL με 82-63 επί Μύκονου (27/12)","opp":"Παναθηναϊκός","oppForm":"","rows":[],"sources":[{"title":"eurohoops 23/12","url":"https://www.eurohoops.net/el/heba-el/2054331/panathinaikos-stin-kikloforia-ta-isitiria-gia-to-ntermpi-me-olimpiako-sti-stoiximan-gbl/"},{"title":"eurohoops 27/12","url":"https://www.eurohoops.net/el/heba-el/2055916/olimpiakos-mikonos-82-63-sunday-funday-me-avra-tzorntan-loint/"}],"sport":"basketball","t":"21:00"}],"updatedAt":"29/12/2026 22:50"}
+{
+ "list": [
+  {
+   "absOly": [
+    "Τζόζεφ, Τζόουνς, Παπανικολάου δεν έπαιξαν με Μύκονο· ΜακΚίσικ εκτός λίστας (eurohoops 27/12) — επιβεβαιώστε αποστολή"
+   ],
+   "absOpp": [],
+   "angle": "Δεν βρέθηκαν επίσημες απουσίες της Βιλερμπάν. Περιμένετε αποστολές πριν από αγορές πόντων/χάντικαπ.",
+   "comp": "Euroleague · 20η αγων.",
+   "d": "2026-12-30",
+   "h2h": "5/12/2026: Ολυμπιακός - Βιλερμπάν 97-81",
+   "home": false,
+   "id": "vilermpan-2026-12-30",
+   "keys": [
+    "Στον πρώτο γύρο ο Ολυμπιακός κέρδισε 97-81 στο σπίτι του (5/12) και έμεινε μόνος πρώτος"
+   ],
+   "meta": "Γαλλία · εκτός έδρας· ανοίγει ο δεύτερος γύρος",
+   "note": "",
+   "olyForm": "82-63 με Μύκονο (27/12, GBL)· 94-71 με Μπάγερν (22/12)",
+   "opp": "Βιλερμπάν",
+   "oppForm": "",
+   "rows": [],
+   "sources": [
+    {
+     "title": "eurohoops 27/12",
+     "url": "https://www.eurohoops.net/el/heba-el/2055916/olimpiakos-mikonos-82-63-sunday-funday-me-avra-tzorntan-loint/"
+    },
+    {
+     "title": "newsit 5/12",
+     "url": "https://www.newsit.gr/athlitika/olympiakos-vilermpan-97-81-teliko-ksekourasti-niki-ton-peiraioton-sti-euroleague/4839345/"
+    }
+   ],
+   "sport": "basketball",
+   "t": "21:00"
+  },
+  {
+   "absOly": [],
+   "absOpp": [
+    "Γιαμπουσέλε (γόνατο, επανεξετάζεται καθημερινά· συμμετοχή όχι δεδομένη)",
+    "Χέιζ-Ντέιβις (ανοιχτό το ενδεχόμενο απουσίας)"
+   ],
+   "angle": "Ο Παναθηναϊκός φτάνει με ερωτηματικά σε Γιαμπουσέλε και Χέιζ-Ντέιβις· περιμένετε τις επίσημες 12άδες πριν από αγορές πόντων/χάντικαπ.",
+   "comp": "Basket League · 13η αγων.",
+   "d": "2027-01-03",
+   "h2h": "",
+   "home": false,
+   "id": "panathinaikos-2027-01-03",
+   "keys": [
+    "Ντέρμπι εκτός έδρας· εισιτήρια μόνο μέσω more.com (eurohoops 23/12)",
+    "Ο Ολυμπιακός ξεκίνησε τη σεζόν με -2 και κυνηγά ΠΑΟΚ και Παναθηναϊκό",
+    "Αν λείπουν και οι δύο, ο Παναθηναϊκός θα χρησιμοποιήσει την ίδια λίστα ξένων με το ματς με τον ΠΑΟΚ (sport24 1/1)"
+   ],
+   "meta": "Telekom Center Athens · τελευταία αγωνιστική του α΄ γύρου",
+   "note": "",
+   "olyForm": "11η νίκη στη GBL με 82-63 επί Μύκονου (27/12)",
+   "opp": "Παναθηναϊκός",
+   "oppForm": "",
+   "rows": [],
+   "sources": [
+    {
+     "title": "eurohoops 23/12",
+     "url": "https://www.eurohoops.net/el/heba-el/2054331/panathinaikos-stin-kikloforia-ta-isitiria-gia-to-ntermpi-me-olimpiako-sti-stoiximan-gbl/"
+    },
+    {
+     "title": "eurohoops 27/12",
+     "url": "https://www.eurohoops.net/el/heba-el/2055916/olimpiakos-mikonos-82-63-sunday-funday-me-avra-tzorntan-loint/"
+    },
+    {
+     "title": "sport24 1/1",
+     "url": "https://www.sport24.gr/basket/panathinaikos-ti-isxiei-me-tous-xenous-ton-prasinon-enopsei-tou-megalou-ntermpi-to-erotimatiko-gia-xeiz-nteivis-kai-giampousele/"
+    }
+   ],
+   "sport": "basketball",
+   "t": "21:00"
+  }
+ ],
+ "updatedAt": "02/01/2027 08:30"
+}
